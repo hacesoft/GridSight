@@ -70,6 +70,18 @@ class HistoryController extends Controller {
     }
 
     /**
+     * Poskytne dlouhodobé bateriové součty z databáze GridSight pro LIVE kartu.
+     * Vstupy: žádné; bere se uložená historie měření a agregátů.
+     * Výstup: `DataResponse` – nabito, vybito, bilance v kWh a první záznam.
+     * Vedlejší efekt: žádný zápis měření, výsledky se pouze čtou.
+     * @return DataResponse JSON s kumulativními bateriovými hodnotami
+     */
+    #[NoAdminRequired]
+    public function batteryLifetime(): DataResponse {
+        return new DataResponse(['ok'=>true, 'data'=>$this->history->batteryLifetimeTotals()]);
+    }
+
+    /**
      * Vrátí součty a ocenění energie za lokální kalendářní den.
      *
      * Vstupy: žádné vstupní parametry.

@@ -2,6 +2,10 @@
 
 # GridSight
 
+## Where the data comes from
+
+Live measurements are published by the [LINEA Node-RED project](https://github.com/hacesoft/Linea) through its read-only API (schema 1). LINEA may independently control PV/ESS operation, but GridSight does not invoke these control functions; it displays, stores and analyzes available data. See the [API and data field reference](08_API_AND_DATA_FIELDS.md).
+
 GridSight is a read-only Nextcloud 35 application for LINEA API. It displays live solar production, grid flow, battery and ESS state, SPOT prices, other devices and historical measurements. It does not send control commands to the plant.
 
 Its technical app ID is `hc_gridsight`. It requires enabled Shared App Core `>= 0.18.8` and a reachable, read-only LINEA API with schema `1`. For normal use, install the signed release from the **Nextcloud App Store**. The full source ZIP and `install.sh` are intended for supported Synology/Docker installations.

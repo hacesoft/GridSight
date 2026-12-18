@@ -5,12 +5,15 @@ declare(strict_types=1);
 use OCA\HcGridSight\AppInfo\Application;
 use OCP\Util;
 
+// Historie: 2026-11-23 – predikce FVE a domu mají ikonky ve vlastních kartách; odstraněna duplicita SPOT.
+// Historie: 2026-12-16 – stálé názvy CSS/JS, verzi a cache zajišťuje Nextcloud loader.
+// Historie: 2026-12-18 – About má vlastní stránku; navigace je výsuvná na všech šířkách.
 // Shared App Core 0.18.8: jediný podporovaný statický start.
 // Pořadí assetů je závazné: Core CSS, app CSS, Core JS, app JS.
 Util::addStyle('hc_shared_app_core', 'workspace');
-Util::addStyle(Application::APP_ID, 'style-1.0.2');
+Util::addStyle(Application::APP_ID, 'style');
 Util::addScript('hc_shared_app_core', 'hc_shared_app_core');
-Util::addScript(Application::APP_ID, 'app-1.0.2');
+Util::addScript(Application::APP_ID, 'app');
 ?>
 <div
     id="linea-monitor"
@@ -42,7 +45,7 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
     </header>
 
     <nav id="lm-tabs" class="lm-tabs hc-shared-app-core-layout__toolbar" aria-label="<?php p($l->t('LINEA sections')); ?>">
-        <div class="lm-nav-heading"><strong><?php p($l->t('Menu')); ?></strong><button id="lm-close-nav" type="button" aria-label="<?php p($l->t('Close')); ?>">×</button></div>
+        <div class="lm-nav-heading"><strong>GridSight <small>v<?php p($_['appVersion']); ?></small></strong><button id="lm-close-nav" type="button" aria-label="<?php p($l->t('Close')); ?>">×</button></div>
         <button type="button" class="lm-tab active" data-tab="live"><?php p($l->t('LIVE')); ?></button>
         <button type="button" class="lm-tab" data-tab="history"><?php p($l->t('HISTORY')); ?></button>
         <button type="button" class="lm-tab" data-tab="ess">ESS</button>
@@ -51,6 +54,7 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
         <button type="button" class="lm-tab" data-tab="analysis"><?php p($l->t('ANALYTICS')); ?></button>
 
         <button type="button" class="lm-tab" data-tab="settings"><?php p($l->t('Settings')); ?></button>
+        <button type="button" class="lm-tab" data-tab="about"><?php p($l->t('About')); ?></button>
     </nav>
     <button id="lm-nav-backdrop" type="button" aria-label="<?php p($l->t('Close')); ?>" tabindex="-1" hidden></button>
 
@@ -92,7 +96,7 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
                     <div class="lm-energy-footer lm-daily-footer">
                         <span>🌡 Rack <b id="lm-house-rack-temp">—</b></span>
                         <span><?php p($l->t('Consumed today')); ?> <b id="lm-vrm-cons">—</b></span>
-                        <span><?php p($l->t('Day estimate')); ?> <b id="lm-forecast-cons">—</b></span>
+                        <span><span class="lm-daily-forecast-icon" aria-hidden="true">🏠</span> <?php p($l->t('Day estimate')); ?> <b id="lm-forecast-cons">—</b></span>
                     </div>
                 </article>
 
@@ -104,7 +108,7 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
                     <div id="lm-pv-strings" class="lm-energy-lines"><div class="lm-empty">—</div></div>
                     <div class="lm-energy-footer lm-daily-footer lm-pv-daily-footer">
                         <span><?php p($l->t('Produced today')); ?> <b id="lm-vrm-pv">—</b></span>
-                        <span><?php p($l->t('Day estimate')); ?> <b id="lm-forecast-pv">—</b></span>
+                        <span><span class="lm-daily-forecast-icon" aria-hidden="true">☀</span> <?php p($l->t('Day estimate')); ?> <b id="lm-forecast-pv">—</b></span>
                     </div>
                     <span id="lm-pv-yield" hidden>—</span>
                 </article>
@@ -122,10 +126,12 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
                         <div><span>BatteryLife SOC</span><b id="lm-batt-limit">—</b></div>
                     </div>
                     <div class="lm-battery-energy">
-                        <span>↥ <?php p($l->t('Charged since restart')); ?> <b id="lm-vrm-batt-charge">—</b></span>
-                        <span>↧ <?php p($l->t('Discharged since restart')); ?> <b id="lm-vrm-batt-discharge">—</b></span>
-                        <span>↔ <?php p($l->t('Battery balance since restart')); ?> <b id="lm-battery-energy-balance">—</b></span>
+                        <span>↥ <?php p($l->t('Charged total')); ?> <b id="lm-vrm-batt-charge">—</b></span>
+                        <span>↧ <?php p($l->t('Discharged total')); ?> <b id="lm-vrm-batt-discharge">—</b></span>
+                        <span>↔ <?php p($l->t('Battery balance total')); ?> <b id="lm-battery-energy-balance">—</b></span>
+                        <span>◉ <?php p($l->t('Battery efficiency')); ?> <b id="lm-battery-efficiency">—</b></span>
                     </div>
+                    <small id="lm-battery-total-period" class="lm-battery-total-period">—</small>
                 </article>
             </section>
 
@@ -137,16 +143,25 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
                     <div class="lm-spot-main">
                         <div class="lm-spot-price"><small><?php p($l->t('Current SPOT price')); ?></small><strong id="lm-spot">—</strong></div>
                         <div class="lm-spot-statuses">
-                            <div class="lm-spot-sale-row">
-                                <span><?php p($l->t('Sale')); ?> <b id="lm-spot-export-state" class="lm-spot-permission">—</b></span>
-                                <strong id="lm-spot-sale-value" title="<?php p($l->t('Sum of measured export multiplied by the SPOT price at each sample. Updated after each completed five-minute interval.')); ?>"><?php p($l->t('Today')); ?> —</strong>
-                            </div>
+                            <span><?php p($l->t('Sale permission')); ?> <b id="lm-spot-export-state" class="lm-spot-permission">—</b></span>
                             <span><?php p($l->t('SPOT threshold')); ?> <b id="lm-spot-threshold">—</b></span>
                         </div>
                     </div>
-                    <div class="lm-spot-forecast">
-                        <span>☀ <?php p($l->t('PV forecast')); ?> <b id="lm-spot-pv-forecast">—</b></span>
-                        <span>🏠 <?php p($l->t('Consumption forecast')); ?> <b id="lm-spot-cons-forecast">—</b></span>
+                    <!-- 1.0.6: jediná souhrnná karta denního prodeje; Kč a kWh patří k témuž období. -->
+                    <section class="lm-spot-today-sale" aria-label="<?php p($l->t("Today's SPOT sale")); ?>">
+                        <div class="lm-spot-today-sale-line">
+                            <strong class="lm-spot-today-sale-label"><?php p($l->t("Today's SPOT sale")); ?></strong>
+                            <span class="lm-spot-sale-amount" aria-live="polite">
+                                <strong id="lm-spot-sale-value" title="<?php p($l->t('Estimated gross SPOT value of measured exports, not the final invoiced payment.')); ?>">—</strong>
+                                <span class="lm-spot-sale-connector"><?php p($l->t('for')); ?></span>
+                                <strong id="lm-spot-sale-kwh" title="<?php p($l->t('Measured energy exported to the grid today, from completed five-minute intervals.')); ?>">—</strong>
+                            </span>
+                        </div>
+                    </section>
+                    <!-- Oficiální denní meze SPOT převzaté z LINEA, bez přepočtu z grafu. -->
+                    <div class="lm-spot-day-extremes" title="<?php p($l->t('Official daily SPOT values from LINEA, not calculated by GridSight.')); ?>">
+                        <div class="lm-spot-day-extreme"><strong><?php p($l->t('Today')); ?></strong><span><?php p($l->t('Minimum')); ?> <b id="lm-spot-min-today">—</b></span><span><?php p($l->t('Maximum')); ?> <b id="lm-spot-max-today">—</b></span></div>
+                        <div class="lm-spot-day-extreme"><strong><?php p($l->t('Tomorrow')); ?></strong><span><?php p($l->t('Minimum')); ?> <b id="lm-spot-min-tomorrow">—</b></span><span><?php p($l->t('Maximum')); ?> <b id="lm-spot-max-tomorrow">—</b></span></div>
                     </div>
                     <div id="lm-spot-price-chart" class="lm-spot-price-chart"><div class="lm-empty">—</div></div>
                     <div id="lm-forecast-series-note" class="lm-forecast-series-note">—</div>
@@ -351,6 +366,11 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
         <section id="lm-tab-settings" class="lm-tab-panel">
             <article class="lm-card lm-settings-page"><div class="lm-card-head"><h3><?php p($l->t('LINEA connection')); ?></h3></div><div id="lm-settings-page-host"><div class="lm-empty"><?php p($l->t('Loading…')); ?></div></div></article>
         </section>
+        <section id="lm-tab-about" class="lm-tab-panel">
+            <article class="lm-card lm-about-page" aria-label="<?php p($l->t('About')); ?>">
+                <section id="lm-core-about" class="lm-about"></section>
+            </article>
+        </section>
         </div>
       </section>
     </main>
@@ -362,7 +382,6 @@ Util::addScript(Application::APP_ID, 'app-1.0.2');
         <p class="lm-help"><?php p($l->t('The browser does not connect to Node-RED directly. Nextcloud reads LINEA API server-side.')); ?></p>
         <p class="lm-help"><strong><?php p($l->t('Supported public API:')); ?></strong> LINEA API 1.x · read-only. <?php p($l->t('The internal data schema number is not shown in the user interface.')); ?></p>
         <div id="lm-test-result" class="lm-test-result" role="status" aria-live="polite"></div>
-        <section id="lm-core-about" class="lm-about"></section>
       </div>
     </template>
 </template>

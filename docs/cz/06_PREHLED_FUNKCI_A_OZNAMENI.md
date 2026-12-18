@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](06_PREHLED_FUNKCI_A_OZNAMENI.md) | [🇬🇧 English](../en/06_FEATURES_AND_NOTICES.md)
 
-# Podrobný přehled funkcí a oznámení GridSight 1.0.2
+# Podrobný přehled funkcí a oznámení GridSight 1.0.10
 
 Tato příručka shrnuje **skutečně implementované funkce** aplikace a jejich hranice. GridSight načítá LINEA API v režimu **pouze pro čtení**. Příkazy pro řízení FVE, ESS, měničů ani baterie neodesílá. Informace jsou dostupné pouze v rozsahu, který poskytují zdrojové služby; chybějící údaj je označen `—` a nemusí znamenat fyzickou nulu.
 
@@ -12,7 +12,7 @@ Tato příručka shrnuje **skutečně implementované funkce** aplikace a jejich
 | Spotřeba domu | Okamžitý příkon domu, fáze L1–L3 a dostupné teploty měničů; přehled denní spotřeby a odhadu. |
 | Výroba FVE | Celkový výkon, dostupné řetězce MPPT, napětí, proud a dílčí výroba; dnešní výroba a odhad. |
 | Baterie | SOC, okamžitý výkon, proud, napětí, BatteryLife limit, denní/odrestartové energetické součty z LINEA/VRM. Teplota racku není automaticky teplotou baterie. |
-| SPOT, počasí a denní světlo | Aktuální cena, prahová hodnota, hodinový cenový rozpis, predikce výroby/spotřeby, počasí, srážky, slunce a délka dne dle zdroje. |
+| SPOT, počasí a denní světlo | Aktuální cena, prahová hodnota, hodinový cenový rozpis, počasí, srážky, slunce a délka dne dle zdroje. Predikce výroby a spotřeby jsou uvedeny přímo v příslušných LIVE kartách. |
 | Klimatizace | Stav zařízení Daikin/Onecta, režim, naměřené a požadované teploty, dostupná diagnostika a detaily. Stav `ERROR` přebírá z podkladů zařízení. |
 | UPS | Stav UPS publikovaný NUT, zatížení, případné hodnoty baterie, chybové informace a podrobnosti. |
 | Shelly a čidla | Dostupné Shelly vstupy/výstupy, kouřová čidla a další připojená zařízení. Interval hlášení čidla nemusí být průběžný. |
@@ -69,3 +69,7 @@ API zpracovává server Nextcloudu; prohlížeč se k Node-RED nepřipojuje př�
 ## 9. Lokalizace
 
 Všech **11 povinných jazyků Hacesoft** (`en`, `cs`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `sk`, `uk`) má úplnou sadu překladových klíčů. Doplňková **maďarština (`hu`)** má nyní úplný katalog 594 přeložených textů včetně oznámení o výpadku LINEA, nastavení, historie a energetické analýzy. Názvy produktů a technické identifikátory zůstávají beze změny. Uživatelské návody a technická dokumentace jsou česky a anglicky.
+
+Bateriová karta (LIVE): od verze 1.0.8 ukazuje nabito, vybito a bilanci celkem od prvního uloženého měření GridSight, nezávisle na restartu Node-RED.
+
+**Výpadky LINEA a historie:** Pokud Node-RED dočasně neodpovídá, GridSight zachová poslední zobrazená data pouze jako orientační, upozorní na jejich stáří a opakuje spojení v prodlužujících se intervalech (maximálně 60 sekund). Po obnovení se automaticky vrátí na původní interval. Sběrač energie odmítá staré či nedostupné vzorky; nedoplní si je smyšlenými hodnotami.

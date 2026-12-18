@@ -141,6 +141,17 @@ $addColumn($daily, 'bucket_count', 'integer', ['notnull' => true, 'default' => 0
 $addColumn($daily, 'updated_at', 'bigint', ['notnull' => true, 'default' => 0]);
 $setPrimaryKey($daily, ['day']);
 
+// Oficiální denní SPOT extrémy přímo z LINEA. Zítřek má vlastní řádek před začátkem dne.
+// Nikdy je neodvozovat z hodinového grafu nebo z průměru měření.
+if (!$schema->hasTable($prefix . 'hc_gridsight_spot_day')) $changed = true;
+$oSpotDay = $schema->hasTable($prefix . 'hc_gridsight_spot_day')
+    ? $schema->getTable($prefix . 'hc_gridsight_spot_day') : $schema->createTable($prefix . 'hc_gridsight_spot_day');
+$addColumn($oSpotDay, 'day', 'string', ['notnull' => true, 'length' => 10]);
+$addColumn($oSpotDay, 'min_price_x1000000', 'bigint', ['notnull' => true]);
+$addColumn($oSpotDay, 'max_price_x1000000', 'bigint', ['notnull' => true]);
+$addColumn($oSpotDay, 'recorded_at', 'bigint', ['notnull' => true]);
+$setPrimaryKey($oSpotDay, ['day']);
+
 // One price per UTC market hour. Keep old spot_x10000 values in existing
 // history rows, but do not write that column for new five-minute rows.
 if (!$schema->hasTable($prefix . 'hc_gridsight_spot_hour')) $changed = true;
@@ -176,7 +187,7 @@ $setPrimaryKey($intervals, ['period','ts']);
 $addIndex($intervals, ['ts'], 'hc_gridsight_edg_ts_idx');
 
 $required = [];
-foreach (['hc_gridsight_hist', 'hc_gridsight_events', 'hc_gridsight_snapshots', 'hc_gridsight_runtime', 'hc_gridsight_daily', 'hc_gridsight_spot_hour', 'hc_gridsight_edg_reports', 'hc_gridsight_edg_intervals'] as $logical) {
+foreach (['hc_gridsight_hist', 'hc_gridsight_events', 'hc_gridsight_snapshots', 'hc_gridsight_runtime', 'hc_gridsight_daily', 'hc_gridsight_spot_hour', 'hc_gridsight_spot_day', 'hc_gridsight_edg_reports', 'hc_gridsight_edg_intervals'] as $logical) {
     $table = $schema->getTable($prefix . $logical);
     $required[$logical] = ['columns' => array_keys($table->getColumns()), 'indexes' => array_diff(array_keys($table->getIndexes()), ['primary'])];
 }

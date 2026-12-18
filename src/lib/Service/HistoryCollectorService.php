@@ -4,7 +4,9 @@
  * Hacesoft GridSight – typová legenda proměnných (maďarská notace).
  * Historie: 2026-11-21 – bezpečné sjednocení interních lokálních proměnných.
  * Historie: 2026-11-22 – ověření typů, významových komentářů a shody názvů vlastností.
+ * Historie: 2026-12-16 – ochrana proti starým snímkům a omezení duplicitních logů.
  * n – číslo (celé, desetinné, čas nebo jednotky).
+ * b – logická hodnota.
  * o – instance objektu nebo výjimka.
  * v – smíšená nebo zatím neurčená hodnota.
  * Výjimka: názvy parametrů PHP metod a veřejných vlastností se nemění,
@@ -39,11 +41,12 @@ class HistoryCollectorService {
         private LoggerInterface $logger,
     ) {}
 
+    //** -------------------------------------------------------------------
     /**
      * Zpracuje aktuální měření a provede uložení dokončeného časového bloku.
      *
      * Vstupy: žádné vstupní parametry.
-     * Výstup: `array` – stav sběru včetně úspěchu a případné diagnostiky; ukládání provádí HistoryService.
+     * Výstup: `array` – stav sběru, informace o zápisu nebo příznak stale; ukládání provádí HistoryService.
      * @return array stav sběru včetně úspěchu a případné diagnostiky; ukládání provádí HistoryService
      */
     public function collect(): array {
@@ -53,13 +56,21 @@ class HistoryCollectorService {
             $vStored = $this->history->storeSnapshot($vStatus);
             $this->markAvailability(true);
             return ['ok'=>true,'stored'=>$vStored,'collector'=>$this->history->info()];
+        } catch (LineaApiStaleException $oE) {
+            // Dostupné API, ale měření je staré: nesmí se vydávat za nový vzorek.
+            $this->markAvailability(true, 'LINEA measurement is stale');
+            return ['ok'=>true,'stored'=>false,'stale'=>true,'collector'=>$this->history->info()];
         } catch (\Throwable $oE) {
-            $this->markAvailability(false, $oE->getMessage());
-            $this->logger->warning('LINEA history collector failed', ['exception'=>$oE]);
+            $bWasOffline = $this->config->getAppValue(Application::APP_ID, 'collector_api_online', 'unknown') === '0';
+            $this->markAvailability(false, 'LINEA API unavailable or invalid');
+            if (!$bWasOffline) {
+                $this->logger->warning('LINEA history collector connection failed', ['exception'=>$oE]);
+            }
             return ['ok'=>false,'stored'=>false,'error'=>$oE->getMessage(),'collector'=>$this->history->info()];
         }
     }
 
+    //** -------------------------------------------------------------------
     /**
      * Uloží informaci o dostupnosti nebo stáří měřených dat.
      *
@@ -73,9 +84,15 @@ class HistoryCollectorService {
     private function markAvailability(bool $online, ?string $error = null): void {
         $vOld = $this->config->getAppValue(Application::APP_ID, 'collector_api_online', 'unknown');
         $sNew = $online ? '1' : '0';
-        $this->config->setAppValue(Application::APP_ID, 'collector_api_online', $sNew);
-        if ($error !== null) $this->config->setAppValue(Application::APP_ID, 'collector_last_error', mb_substr($error, 0, 500));
-        elseif ($online) $this->config->deleteAppValue(Application::APP_ID, 'collector_last_error');
+        if ($vOld !== $sNew) {
+            $this->config->setAppValue(Application::APP_ID, 'collector_api_online', $sNew);
+        }
+        $sOldError = $this->config->getAppValue(Application::APP_ID, 'collector_last_error', '');
+        if ($error !== null && $sOldError !== $error) {
+            $this->config->setAppValue(Application::APP_ID, 'collector_last_error', mb_substr($error, 0, 500));
+        } elseif ($error === null && $online && $sOldError !== '') {
+            $this->config->deleteAppValue(Application::APP_ID, 'collector_last_error');
+        }
         // Online/offline event can be added later without coupling collection failures to DB writes.
     }
 }

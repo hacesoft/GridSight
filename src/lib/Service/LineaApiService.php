@@ -4,7 +4,11 @@
  * Hacesoft GridSight – typová legenda proměnných (maďarská notace).
  * Historie: 2026-11-21 – bezpečné sjednocení interních lokálních proměnných.
  * Historie: 2026-11-22 – ověření typů, významových komentářů a shody názvů vlastností.
+ * Historie: 2026-12-16 – společná odolná komunikace pro LIVE i historický sběrač.
  * s – textový řetězec / identifikátor nebo cesta.
+ * n – číslo včetně HTTP kódů a časů.
+ * b – logická hodnota.
+ * a – pole.
  * o – instance objektu nebo výjimka.
  * v – smíšená nebo zatím neurčená hodnota.
  * Výjimka: názvy parametrů PHP metod a veřejných vlastností se nemění,
@@ -23,6 +27,8 @@ use RuntimeException;
 
 class LineaApiService {
     private const DEFAULT_URL = 'http://node-red:1880';
+    private const MAX_ATTEMPTS = 2;
+    private const RETRY_DELAY_US = 250000;
 
     /**
      * Inicializuje instanci a převezme požadované závislosti.
@@ -153,14 +159,20 @@ class LineaApiService {
         return $this->request($this->getBaseUrl(), '/api/v1/status');
     }
 
+    //** -------------------------------------------------------------------
     /**
      * Načte aktuální stav vhodný pro historický sběr.
      *
      * Vstupy: žádné vstupní parametry.
-     * Výstup: `array` – aktuální stav LINEA získaný pro samostatný sběrač historie.
+     * Výstup: `array` – pouze aktuální, kompatibilní stav LINEA; zastaralý vzorek je odmítnut výjimkou.
      * @return array aktuální stav LINEA získaný pro samostatný sběrač historie
      */
-    public function statusForHistory(): array { return $this->request($this->getHistoryBaseUrl(), '/api/v1/status'); }
+    public function statusForHistory(): array {
+        $aStatus = $this->request($this->getHistoryBaseUrl(), '/api/v1/status');
+        // Sběrač nesmí použít opakovaně vrácený starý snímek jako nové měření.
+        LineaApiStatusGuard::requireFreshMeasurement($aStatus);
+        return $aStatus;
+    }
 
     /**
      * Ověří bezpečný a očekávaný tvar adresy API.
@@ -179,11 +191,12 @@ class LineaApiService {
         return rtrim($url, '/');
     }
 
+    //** -------------------------------------------------------------------
     /**
      * Provede HTTP požadavek na LINEA API a převede chyby spojení.
      *
      * Vstupy: `$baseUrl` (string) – základní URL LINEA pro kontrolu spojení; `$path` (string) – relativní cesta API nebo úplná cesta k XLSX souboru podle metody.
-     * Výstup: `array` – dekódované JSON pole LINEA; chybu transportu převede na LineaApiUnavailableException.
+     * Výstup: `array` – ověřený JSON objekt LINEA; transportní chybu opakuje nejvýše jednou a převede na LineaApiUnavailableException.
      *
      * @param string $baseUrl základní URL LINEA pro kontrolu spojení
      * @param string $path relativní cesta API nebo úplná cesta k XLSX souboru podle metody
@@ -191,26 +204,51 @@ class LineaApiService {
      */
     private function request(string $baseUrl, string $path): array {
         $oClient = $this->clientService->newClient();
-        try {
-            $oResponse = $oClient->get(rtrim($baseUrl, '/') . $path, [
-                'timeout' => 5,
-                'connect_timeout' => 3,
-                // HTTP 4xx/5xx se musí vyhodnotit podle kódu, nikoli jako výpadek sítě.
-                'http_errors' => false,
-                'headers' => ['Accept' => 'application/json'],
-            ]);
-        } catch (\Throwable $oE) {
-            // Nepředávat technický popis transportní chyby klientovi.
-            throw new LineaApiUnavailableException('LINEA API is temporarily unavailable', 0, $oE);
+        $sUrl = rtrim($baseUrl, '/') . $path;
+        for ($nAttempt = 1; $nAttempt <= self::MAX_ATTEMPTS; $nAttempt++) {
+            try {
+                $oResponse = $oClient->get($sUrl, [
+                    'timeout' => 4,
+                    'connect_timeout' => 2,
+                    'http_errors' => false,
+                    'headers' => ['Accept' => 'application/json'],
+                ]);
+            } catch (\Throwable $oError) {
+                // Opakujeme pouze dočasné chyby transportu; klientovi nikdy nevracíme cURL text.
+                if ($nAttempt < self::MAX_ATTEMPTS) {
+                    usleep(self::RETRY_DELAY_US);
+                    continue;
+                }
+                throw new LineaApiUnavailableException('LINEA API is temporarily unavailable', 0, $oError);
+            }
+
+            $nStatusCode = $oResponse->getStatusCode();
+            // HTTP 502/503/504 se mohou objevit během restartu Node-RED či proxy.
+            if (in_array($nStatusCode, [502, 503, 504], true)) {
+                if ($nAttempt < self::MAX_ATTEMPTS) {
+                    usleep(self::RETRY_DELAY_US);
+                    continue;
+                }
+                throw new LineaApiUnavailableException('LINEA API is temporarily unavailable');
+            }
+            // Ratelimit se nesmí obcházet opakovanými požadavky.
+            if ($nStatusCode === 429) {
+                throw new LineaApiUnavailableException('LINEA API is temporarily unavailable');
+            }
+            if ($nStatusCode < 200 || $nStatusCode >= 300) {
+                throw new RuntimeException('LINEA API returned HTTP ' . $nStatusCode);
+            }
+
+            $aDecoded = json_decode((string)$oResponse->getBody(), true);
+            if (!is_array($aDecoded) || array_is_list($aDecoded)) {
+                throw new RuntimeException('LINEA API returned invalid JSON object');
+            }
+            if ($path === '/api/v1/status') {
+                LineaApiStatusGuard::requireCompatible($aDecoded);
+            }
+            return $aDecoded;
         }
-        $nStatusCode = $oResponse->getStatusCode();
-        // Při aktualizaci Node-RED může proxy vracet 502/503/504.
-        if (in_array($nStatusCode, [502, 503, 504], true)) {
-            throw new LineaApiUnavailableException('LINEA API is temporarily unavailable');
-        }
-        if ($nStatusCode < 200 || $nStatusCode >= 300) throw new RuntimeException('LINEA API returned HTTP ' . $nStatusCode);
-        $vDecoded = json_decode((string)$oResponse->getBody(), true);
-        if (!is_array($vDecoded)) throw new RuntimeException('LINEA API returned invalid JSON');
-        return $vDecoded;
+        // Smyčka vždy vrací odpověď nebo výjimku; bezpečnostní pojistka pro analyzátory.
+        throw new LineaApiUnavailableException('LINEA API is temporarily unavailable');
     }
 }

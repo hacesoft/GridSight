@@ -2,6 +2,10 @@
 
 # GridSight – dokumentace
 
+## Odkud pocházejí data
+
+Živá měření zpřístupňuje [projekt LINEA pro Node-RED](https://github.com/hacesoft/Linea) přes své API pouze pro čtení (schéma 1). LINEA může samostatně zajišťovat řízení FVE/ESS, ale GridSight tyto řídicí funkce nevyvolává; slouží k přehledu, historii a vyhodnocení. Podrobnosti o trasách a datových polích najdete v [referenci API](08_API_A_DATOVA_POLE.md).
+
 GridSight zobrazuje energetické a technické údaje poskytované LINEA API uvnitř Nextcloudu. Živý přehled je jen pro čtení; vlastní databáze slouží k historii, událostem, importovaným datům EG.D a výpočtům. Rozhraní a společné služby poskytuje Shared App Core.
 
 ## Snímek obrazovky

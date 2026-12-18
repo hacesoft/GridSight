@@ -41,6 +41,10 @@ Read-only monitoring of photovoltaics, battery, energy history, SPOT prices and 
 - Manual Delta Green sales statements and comparison with calculated gross SPOT revenue.
 - Light and dark Nextcloud themes, responsive interface and user-specific chart preferences.
 
+- Official daily SPOT minimum and maximum prices for today and tomorrow, when directly supplied by LINEA; stored per day without calculation.
+## LINEA — data source
+The live data source is [LINEA](https://github.com/hacesoft/Linea), a separate Node-RED project for Victron PV/ESS. GridSight consumes LINEA’s read-only API; it does not control the plant.
+
 ## Requirements
 - Nextcloud 35; PHP 8.3+; enabled HC Shared App Core 0.18.8+; compatible read-only LINEA API schema 1.
 - Detailed user and installation guides in Czech and English: https://github.com/hacesoft/GridSight
@@ -60,6 +64,10 @@ Monitoring FVE, baterie, historie, SPOT cen a nákladů na elektřinu v Nextclou
 - Smlouvy, historie cen, vysoký/nízký tarif, rozpis HDO, odhad nákladů a srovnání domu bez FVE.
 - Ruční evidence vyúčtování Delta Green a porovnání s hrubým výnosem SPOT.
 - Světlý/tmavý motiv Nextcloudu, responzivní rozhraní a osobní nastavení křivek.
+
+- Oficiální minimum a maximum SPOT ceny pro dnešek a zítřek přímo z LINEA; uložení podle dne bez vlastního výpočtu.
+## LINEA
+Zdrojem živých dat je [projekt LINEA](https://github.com/hacesoft/Linea) pro Node-RED a FVE/Victron ESS. GridSight používá pouze API LINEA pro čtení; elektrárnu neřídí.
 
 ## Požadavky
 - Nextcloud 35; PHP 8.3+; zapnuté HC Shared App Core 0.18.8+; kompatibilní LINEA API schématu 1 pouze pro čtení.
@@ -81,6 +89,10 @@ Schreibgeschütztes Monitoring von PV, Batterie, Messhistorie, SPOT-Preisen und 
 - Manuelle Delta-Green-Abrechnungen mit SPOT-Erlösvergleich.
 - Helles/dunkles Nextcloud-Design und persönliche Diagrammeinstellungen.
 
+- Offizielles tägliches SPOT-Minimum und -Maximum für heute und morgen direkt aus LINEA; ohne eigene Berechnung gespeichert.
+## LINEA
+Die Live-Daten stammen aus [LINEA](https://github.com/hacesoft/Linea), einem eigenständigen Node-RED-Projekt für PV/Victron ESS. GridSight nutzt nur dessen schreibgeschützte API und steuert die Anlage nicht.
+
 ## Voraussetzungen
 - Nextcloud 35, PHP ab 8.3, aktiviertes HC Shared App Core ab 0.18.8 und kompatible LINEA-API (Schema 1, nur Lesen).
 - Ausführliche Benutzer- und Installationsanleitungen auf Tschechisch und Englisch: https://github.com/hacesoft/GridSight
@@ -100,6 +112,10 @@ Supervisión de energía solar, batería, historial, precios SPOT y costes eléc
 - Contratos, precios, tarifas alta/baja, horarios HDO, costes estimados y comparación sin fotovoltaica.
 - Registro manual de liquidaciones Delta Green y comparación con ingresos SPOT.
 - Tema claro/oscuro de Nextcloud y preferencias personales de gráficos.
+
+- Precios SPOT mínimos y máximos oficiales de hoy y mañana recibidos de LINEA; almacenados por día sin cálculos.
+## LINEA
+Los datos en tiempo real provienen de [LINEA](https://github.com/hacesoft/Linea), un proyecto independiente de Node-RED para instalaciones solares y Victron ESS. GridSight usa únicamente su API de lectura y no controla la instalación.
 
 ## Requisitos
 - Nextcloud 35, PHP 8.3+, HC Shared App Core 0.18.8+ habilitado y API LINEA compatible de solo lectura (esquema 1).
@@ -121,6 +137,10 @@ Suivi en lecture seule du solaire, de la batterie, des mesures, des prix SPOT et
 - Saisie manuelle des relevés Delta Green et comparaison aux revenus SPOT.
 - Thèmes clair/sombre Nextcloud et réglages personnels des graphiques.
 
+- Minimum et maximum SPOT officiels du jour et du lendemain fournis par LINEA, enregistrés par jour sans calcul.
+## LINEA
+Les données en direct proviennent de [LINEA](https://github.com/hacesoft/Linea), un projet Node-RED distinct pour le photovoltaïque et Victron ESS. GridSight utilise uniquement son API en lecture seule, sans piloter l’installation.
+
 ## Prérequis
 - Nextcloud 35, PHP 8.3+, HC Shared App Core 0.18.8+ activé et API LINEA compatible en lecture seule (schéma 1).
 - Guides détaillés d’utilisation et d’installation en tchèque et en anglais: https://github.com/hacesoft/GridSight
@@ -140,6 +160,10 @@ Monitoraggio in sola lettura di fotovoltaico, batteria, storico, prezzi SPOT e c
 - Contratti, prezzi, fasce alta/bassa, orari HDO, costi stimati e confronto senza fotovoltaico.
 - Registrazione manuale delle liquidazioni Delta Green e confronto dei ricavi SPOT.
 - Temi chiaro/scuro Nextcloud e preferenze personali dei grafici.
+
+- Prezzi SPOT minimi e massimi ufficiali di oggi e domani ricevuti direttamente da LINEA e salvati senza calcoli.
+## LINEA
+I dati in tempo reale provengono da [LINEA](https://github.com/hacesoft/Linea), un progetto Node-RED separato per fotovoltaico e Victron ESS. GridSight usa soltanto la sua API di lettura e non controlla l’impianto.
 
 ## Requisiti
 - Nextcloud 35, PHP 8.3+, HC Shared App Core 0.18.8+ attivo e API LINEA compatibile in sola lettura (schema 1).
@@ -161,6 +185,10 @@ Alleen-lezen monitoring van zonnepanelen, batterij, geschiedenis, SPOT-prijzen e
 - Handmatige Delta Green-afrekeningen en vergelijking met SPOT-opbrengsten.
 - Licht/donker Nextcloud-thema en persoonlijke grafiekvoorkeuren.
 
+- Officiële dagelijkse SPOT-minimum- en maximumprijzen voor vandaag en morgen rechtstreeks uit LINEA, zonder berekening opgeslagen.
+## LINEA
+De livegegevens zijn afkomstig van [LINEA](https://github.com/hacesoft/Linea), een zelfstandig Node-RED-project voor zonnepanelen en Victron ESS. GridSight gebruikt alleen de alleen-lezen API en bestuurt de installatie niet.
+
 ## Vereisten
 - Nextcloud 35, PHP 8.3+, ingeschakeld HC Shared App Core 0.18.8+ en compatibele alleen-lezen LINEA-API (schema 1).
 - Uitgebreide gebruikers- en installatiehandleidingen in het Tsjechisch en Engels: https://github.com/hacesoft/GridSight
@@ -180,6 +208,10 @@ Monitoring fotowoltaiki, akumulatora, historii, cen SPOT i kosztów energii w Ne
 - Umowy, cenniki, taryfy wysokie/niskie, HDO, koszty szacunkowe i porównanie bez PV.
 - Ręczna ewidencja rozliczeń Delta Green i porównanie przychodów SPOT.
 - Jasny/ciemny motyw Nextcloud i osobiste ustawienia wykresów.
+
+- Oficjalne dzienne minimum i maksimum cen SPOT na dziś i jutro bezpośrednio z LINEA, zapisywane bez obliczeń.
+## LINEA
+Dane na żywo pochodzą z [LINEA](https://github.com/hacesoft/Linea), odrębnego projektu Node-RED dla fotowoltaiki i Victron ESS. GridSight korzysta wyłącznie z interfejsu API do odczytu i nie steruje instalacją.
 
 ## Wymagania
 - Nextcloud 35, PHP 8.3+, włączony HC Shared App Core 0.18.8+ i zgodne API LINEA tylko do odczytu (schemat 1).
@@ -201,6 +233,10 @@ Monitorização apenas de leitura de fotovoltaico, bateria, histórico, preços 
 - Registo manual de liquidações Delta Green e comparação de receitas SPOT.
 - Temas claro/escuro do Nextcloud e preferências pessoais dos gráficos.
 
+- Preços SPOT mínimos e máximos diários oficiais de hoje e amanhã recebidos da LINEA, guardados sem cálculo.
+## LINEA
+Os dados em tempo real vêm do [LINEA](https://github.com/hacesoft/Linea), um projeto Node-RED independente para fotovoltaico e Victron ESS. O GridSight utiliza apenas a API de leitura e não controla a instalação.
+
 ## Requisitos
 - Nextcloud 35, PHP 8.3+, HC Shared App Core 0.18.8+ ativado e API LINEA compatível só de leitura (esquema 1).
 - Guias detalhados de utilização e instalação em checo e inglês: https://github.com/hacesoft/GridSight
@@ -220,6 +256,10 @@ Monitorovanie fotovoltiky, batérie, histórie, cien SPOT a nákladov na elektri
 - Zmluvy, ceny, vysoká/nízka tarifa, rozpis HDO, odhad nákladov a porovnanie bez FVE.
 - Ručná evidencia vyúčtovaní Delta Green a porovnanie výnosov SPOT.
 - Svetlý/tmavý motív Nextcloudu a osobné nastavenie grafov.
+
+- Oficiálne denné minimum a maximum ceny SPOT na dnes a zajtra priamo z LINEA, ukladané bez výpočtu.
+## LINEA
+Živé údaje poskytuje [LINEA](https://github.com/hacesoft/Linea), samostatný projekt Node-RED pre fotovoltiku a Victron ESS. GridSight používa iba API na čítanie a elektráreň neovláda.
 
 ## Požiadavky
 - Nextcloud 35, PHP 8.3+, zapnuté HC Shared App Core 0.18.8+ a kompatibilné LINEA API schémy 1 iba na čítanie.
@@ -241,6 +281,10 @@ Monitorovanie fotovoltiky, batérie, histórie, cien SPOT a nákladov na elektri
 - Ручний облік виплат Delta Green і порівняння доходів SPOT.
 - Світла/темна тема Nextcloud та особисті налаштування графіків.
 
+- Офіційні денні мінімальні та максимальні ціни SPOT на сьогодні й завтра безпосередньо з LINEA, збережені без розрахунків.
+## LINEA
+Дані в реальному часі надходять із [LINEA](https://github.com/hacesoft/Linea) — окремого проєкту Node-RED для сонячних систем і Victron ESS. GridSight використовує лише API для читання та не керує станцією.
+
 ## Вимоги
 - Nextcloud 35, PHP 8.3+, увімкнений HC Shared App Core 0.18.8+ та сумісний LINEA API схеми 1 лише для читання.
 - Докладні посібники користувача та встановлення чеською та англійською мовами: https://github.com/hacesoft/GridSight
@@ -261,11 +305,15 @@ Napelemes rendszer, akkumulátor, előzmények, SPOT-árak és villamosenergia-k
 - Delta Green elszámolások kézi nyilvántartása és a SPOT-bevétellel való összehasonlítás.
 - Világos/sötét Nextcloud-téma és személyes grafikonbeállítások.
 
+- A mai és holnapi hivatalos napi SPOT-minimum és -maximum közvetlenül a LINEA rendszeréből, számítás nélkül tárolva.
+## LINEA
+Az élő adatokat a [LINEA](https://github.com/hacesoft/Linea) biztosítja, amely külön Node-RED projekt napelemes és Victron ESS rendszerekhez. A GridSight kizárólag a csak olvasható API-t használja, és nem vezérli a berendezést.
+
 ## Követelmények
 - Nextcloud 35, PHP 8.3+, bekapcsolt HC Shared App Core 0.18.8+ és kompatibilis, csak olvasható LINEA API (1. séma).
 - Részletes használati és telepítési útmutatók cseh és angol nyelven: https://github.com/hacesoft/GridSight
 </description>
-    <version>1.0.2</version>
+    <version>1.0.11</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcGridSight</namespace>

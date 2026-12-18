@@ -4,6 +4,8 @@
  * Hacesoft GridSight – typová legenda proměnných (maďarská notace).
  * Historie: 2026-11-21 – bezpečné sjednocení interních lokálních proměnných.
  * Historie: 2026-11-22 – ověření typů, významových komentářů a shody názvů vlastností.
+ * Historie: 2026-11-22 – zápis oficiálních denních SPOT mezí do oddělené tabulky.
+ * Historie: 2026-11-23 – denně inkrementovaný a trvale uložený bateriový součet z historických agregátů.
  * s – textový řetězec / identifikátor nebo cesta.
  * n – číslo (celé, desetinné, čas nebo jednotky).
  * b – logická hodnota.
@@ -70,6 +72,17 @@ class HistoryService {
     }
 
     /**
+     * Načte trvalou energii baterie od prvního záznamu GridSight, ne od restartu Node-RED.
+     * Vstupy: žádné parametry; používá dokončené bloky uložené v `hc_gridsight_hist`.
+     * Výstup: `array` – minimum/maximum časového pokrytí a nabití, vybití a bilance v kWh.
+     * Vedlejší účinek: ukládá pouze malou časově omezenou cache výsledku, nikoli další měření.
+     * @return array<string,mixed> historické součty bez dvojího započítání rozlišení
+     */
+    public function batteryLifetimeTotals(): array {
+        return (new BatteryTotalStore($this->db))->readTotals(time());
+    }
+
+    /**
      * Vrátí čas posledního úspěšného uložení historie.
      *
      * Vstupy: žádné vstupní parametry.
@@ -122,6 +135,14 @@ class HistoryService {
         if ($bucket <= 0 || (int)($row['resolution'] ?? 0) !== self::RES_5M) {
             throw new \InvalidArgumentException('Invalid LINEA history aggregate window.');
         }
+        // Oddělený zápis oficiálních mezí nesmí zastavit ukládání energetické historie.
+        // Diagnostika zůstává v nastavení aplikace pro kontrolu případné chyby DB.
+        try {
+            $this->storeOfficialSpotDaily($lastStatus, $now);
+            $this->config->deleteAppValue(Application::APP_ID, 'spot_daily_last_error');
+        } catch (\Throwable $oSpotError) {
+            $this->config->setAppValue(Application::APP_ID, 'spot_daily_last_error', mb_substr($oSpotError->getMessage(), 0, 300));
+        }
         if ($this->exists(self::RES_5M, $bucket)) {
             // A previous attempt can have written the bucket but failed before
             // updating the daily total. Rebuild it without counting twice.
@@ -138,6 +159,15 @@ class HistoryService {
         }
         $this->storeRawSnapshot($lastStatus, $bucket);
         $this->buildAggregates($now);
+        // Po uzavření dne přičti agregovanou energii do trvalých čítačů právě jednou.
+        // Selhání aktualizace TOTAL nesmí zastavit primární sběr; další cyklus
+        // se pokusí dokončený den bezpečně doúčtovat podle časového checkpointu.
+        try {
+            (new BatteryTotalStore($this->db))->synchronizeFinishedDays($now);
+            $this->config->deleteAppValue(Application::APP_ID, 'battery_total_last_error');
+        } catch (\Throwable $oBatteryError) {
+            $this->config->setAppValue(Application::APP_ID, 'battery_total_last_error', mb_substr($oBatteryError->getMessage(), 0, 300));
+        }
         $this->prune($now);
         $this->config->setAppValue(Application::APP_ID, 'history_last_collect', (string)$now);
         $this->updateRuntime(['last_flush_ts'=>$now, 'last_error'=>null]);
@@ -205,6 +235,49 @@ class HistoryService {
             // The event log is independent of the selected chart range.
             'events' => $this->getEvents(0, time(), 100),
         ];
+    }
+
+    /**
+     * Uloží dvě oficiální SPOT meze na den, jakmile je LINEA publikuje ve statusu.
+     * Vstupy: `$status` – plný stav LINEA s `spot.today/tomorrow.minPrice/maxPrice`;
+     * `$now` – unixový čas pro určení dne v Praze a čas zápisu.
+     * Výstup: void; po kontrole data a zdroje zapíše maximálně dva řádky.
+     * Vedlejší účinek: databázový INSERT/UPDATE pouze při změně oficiální hodnoty;
+     * žádné min/max z hodinových hodnot, žádné průměrování.
+     * @param array $status plná JSON odpověď LINEA
+     * @param ?int $now čas získání stavu
+     * @return void záznam do hc_gridsight_spot_day
+     */
+    public function storeOfficialSpotDaily(array $status, ?int $now = null): void {
+        $nNow = $now ?? time();
+        foreach (SpotDailyExtremes::extract($status, $nNow) as $aDay) {
+            $sDay = $aDay['day'];
+            // Pouze škálování pro celočíselné uložení; nejde o výpočet tržní ceny.
+            $nMinimum = (int)round($aDay['minPrice'] * 1000000);
+            $nMaximum = (int)round($aDay['maxPrice'] * 1000000);
+            $oSelect = $this->db->getQueryBuilder();
+            $oSelect->select('min_price_x1000000', 'max_price_x1000000')
+                ->from('hc_gridsight_spot_day')
+                ->where($oSelect->expr()->eq('day', $oSelect->createNamedParameter($sDay, IQueryBuilder::PARAM_STR)));
+            $vExisting = $oSelect->executeQuery()->fetchAssociative();
+            if ($vExisting !== false
+                && (int)$vExisting['min_price_x1000000'] === $nMinimum
+                && (int)$vExisting['max_price_x1000000'] === $nMaximum) {
+                continue;
+            }
+            $oQuery = $this->db->getQueryBuilder();
+            if ($vExisting === false) {
+                $oQuery->insert('hc_gridsight_spot_day')
+                    ->setValue('day', $oQuery->createNamedParameter($sDay, IQueryBuilder::PARAM_STR));
+            } else {
+                $oQuery->update('hc_gridsight_spot_day')
+                    ->where($oQuery->expr()->eq('day', $oQuery->createNamedParameter($sDay, IQueryBuilder::PARAM_STR)));
+            }
+            $oQuery->setValue('min_price_x1000000', $oQuery->createNamedParameter($nMinimum, IQueryBuilder::PARAM_INT))
+                ->setValue('max_price_x1000000', $oQuery->createNamedParameter($nMaximum, IQueryBuilder::PARAM_INT))
+                ->setValue('recorded_at', $oQuery->createNamedParameter($nNow, IQueryBuilder::PARAM_INT))
+                ->executeStatement();
+        }
     }
 
     /**
@@ -1127,7 +1200,7 @@ class HistoryService {
         try {
             $sPrefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
             $aTables = array_map(/** Připojí prefix databázových tabulek Nextcloudu k názvu tabulky aplikace. Vstupy: nezprefixovaný název tabulky GridSight. Výstup: `string` – formátovaný text. */ static fn(string $sName): string => $sPrefix . $sName, [
-                'hc_gridsight_hist', 'hc_gridsight_events', 'hc_gridsight_snapshots', 'hc_gridsight_runtime', 'hc_gridsight_daily', 'hc_gridsight_spot_hour',
+                'hc_gridsight_hist', 'hc_gridsight_events', 'hc_gridsight_snapshots', 'hc_gridsight_runtime', 'hc_gridsight_daily', 'hc_gridsight_spot_hour', 'hc_gridsight_spot_day', 'hc_gridsight_battery_total',
             ]);
             $sPlaceholders = implode(',', array_fill(0, count($aTables), '?'));
             $sSql = 'SELECT COALESCE(SUM(DATA_LENGTH + INDEX_LENGTH), 0) AS total_bytes '

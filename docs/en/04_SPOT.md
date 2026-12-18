@@ -10,4 +10,17 @@ When a price is missing, exported energy is still recorded but is not assigned a
 
 The hourly SPOT chart shows `ess.settings.spotThresholdPrice` as a labeled horizontal line. Prices at or above it are green, prices below are red; the zero axis remains distinct. Adjacent hours are joined by a vertical step. When the price crosses the threshold, the connector changes color at the threshold. A missing hour is left as a gap.
 
+Since version 1.0.6, the LIVE SPOT card separates the **permission to export** from one compact **today's SPOT sale** panel. A single line displays **estimated gross SPOT revenue in CZK for today's energy exported in kWh** (for example, “8.66 CZK for 1.66 kWh”), based on existing daily history, never on the current price alone. If any exported energy lacks a matching stored SPOT price, energy remains visible but the complete revenue is `—`. The displayed gross amount is not the final Delta Green settlement.
+
 The read-only `/apps/hc_gridsight/api/history/daily` endpoint returns the day, time zone, imported and exported kWh, complete `saleCzk` or `null`, the priced portion `pricedSaleCzk`, unpriced export and measurement coverage.
+
+## Official daily SPOT minimum and maximum (since 1.0.4)
+
+The LIVE widget displays today's and tomorrow's official minimum and maximum prices.
+GridSight stores **two values per calendar day** in `hc_gridsight_spot_day` (`min_price_x1000000`, `max_price_x1000000`),
+with a `YYYY-MM-DD` Europe/Prague day key and an update timestamp. Tomorrow's values may be stored today.
+The required direct LINEA API fields are `spot.today.minPrice`, `spot.today.maxPrice`,
+`spot.tomorrow.minPrice`, `spot.tomorrow.maxPrice` along with the associated `available` flags and `date`.
+These fields must be published by LINEA from its existing official market values. Older LINEA flows may not expose them.
+If the fields are missing, GridSight displays a dash and stores nothing. It **never** calculates extrema or averages from `prices[]`.
+The hourly `hc_gridsight_spot_hour` history is preserved unchanged.

@@ -7,6 +7,7 @@ return [
         ['name' => 'history#get', 'url' => '/api/history', 'verb' => 'GET'],
         ['name' => 'history#info', 'url' => '/api/history/info', 'verb' => 'GET'],
         ['name' => 'history#daily', 'url' => '/api/history/daily', 'verb' => 'GET'],
+        ['name' => 'history#batteryLifetime', 'url' => '/api/history/battery-lifetime', 'verb' => 'GET'],
         ['name' => 'energyAnalysis#overview', 'url' => '/api/analysis', 'verb' => 'GET'],
         ['name' => 'energyAnalysis#saveProfile', 'url' => '/api/analysis/profile', 'verb' => 'PUT'],
         ['name' => 'energyAnalysis#importReport', 'url' => '/api/analysis/report', 'verb' => 'POST'],

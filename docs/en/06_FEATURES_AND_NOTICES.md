@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/06_PREHLED_FUNKCI_A_OZNAMENI.md) | [🇬🇧 **English**](06_FEATURES_AND_NOTICES.md)
 
-# GridSight 1.0.2 — complete feature and notification reference
+# GridSight 1.0.10 — complete feature and notification reference
 
 GridSight is a **read-only** Nextcloud client for LINEA API; it does not send PV, ESS, inverter, battery or climate control commands. Availability of readings depends on the underlying API. An unavailable reading is shown as `—`, not silently converted to zero.
 
@@ -12,7 +12,7 @@ GridSight is a **read-only** Nextcloud client for LINEA API; it does not send PV
 | House | Current house load, phase powers, available inverter temperatures, daily consumption and forecast. |
 | Solar production | PV power, MPPT strings, voltage/current, yield and daily estimate. |
 | Battery | SOC, instantaneous power, voltage, current, BatteryLife limit and available VRM energy counters. Rack temperature is not battery-cell temperature. |
-| SPOT and weather | SPOT price/threshold, hourly schedule, PV and house forecasts, daylight, rain and source weather summary. |
+| SPOT and weather | SPOT price/threshold, hourly schedule, daylight, rain and source weather summary. PV and house forecasts are shown in their respective LIVE cards. |
 | Climate | Available Daikin/Onecta status, temperatures, setpoint, operating mode and diagnostic details. |
 | UPS | UPS status and load from NUT with additional device diagnostics where provided. |
 | Shelly | Available devices, inputs/outputs, smoke detector and HDO states; sleeping sensors may report infrequently. |
@@ -64,3 +64,7 @@ The browser talks to Nextcloud rather than Node-RED directly. A temporary outage
 ## Languages
 
 The 11 required Hacesoft locales (`en`, `cs`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `sk`, `uk`) have matching complete translation key sets. An additional **Hungarian (`hu`)** catalog now contains all 594 UI translations, including the LINEA outage notice, configuration fields and technical explanations. Product names and machine-readable identifiers are kept as-is. Guides are in Czech and English.
+
+Battery LIVE card: version 1.0.8 shows charge, discharge and balance totals since the first stored GridSight sample, independent of Node-RED restarts.
+
+**LINEA outages and history:** If Node-RED becomes unavailable, GridSight keeps previously displayed values only as clearly marked old readings and retries with backoff up to 60 seconds. Normal polling resumes after recovery. The collector skips stale or unavailable energy samples instead of inventing missing measurements.

@@ -1,6 +1,8 @@
 [🇨🇿 **Česky**](08_API_A_DATOVA_POLE.md) | [🇬🇧 English](../en/08_API_AND_DATA_FIELDS.md)
 
-# Referenční dokumentace API a datových položek GridSight 1.0.2
+# Referenční dokumentace API a datových položek GridSight 1.0.10
+
+**Původ dat:** GridSight čte informace ze samostatného projektu [Hacesoft LINEA (Node-RED)](https://github.com/hacesoft/Linea). LINEA zveřejňuje rozhraní API pro čtení (schéma 1); přímé řízení elektrárny z GridSight není podporováno. Níže je zachován popis tras a jednotlivých položek používaných GridSight.
 
 Tato stránka popisuje **skutečně implementované HTTP trasy GridSight** v Nextcloudu a význam polí čtených z externího LINEA API (schéma `1`). GridSight LINEA pouze čte; tato aplikace **nemění nastavení FVE ani ESS**. Kompletní upstream specifikace LINEA/Node-RED je samostatná; zde jsou přesně dokumentované položky, které GridSight používá, nikoli tvrzení o všech polích upstream služby.
 
@@ -20,6 +22,7 @@ Běžná odpověď je JSON `DataResponse`. `ok: true` označuje úspěch, `data`
 | `GET /api/history` | `range`, volitelně `from` a `to` (Unix sekundy) | `ok`, `from`, `to`, `data` s body historie | čtení |
 | `GET /api/history/info` | bez parametrů | `ok`, `data` s diagnostikou sběrače | čtení |
 | `GET /api/history/daily` | bez parametrů | `ok`, `data` s denními kWh a SPOT tržbou | čtení |
+| `GET /api/history/battery-lifetime` | bez parametrů | `ok`, `data` s dlouhodobým nabitím, vybitím a bilancí baterie | čtení |
 | `GET /api/analysis` | `period` ve formátu `YYYY-MM`, volitelný | `ok`, `data` se souhrnem EG.D, smluv a cen | čtení |
 | `PUT /api/analysis/profile` | `profile` – objekt odběrného místa, smluv, cen, HDO | `ok`, `profile` | správce |
 | `POST /api/analysis/report` | soubor `file` (XLSX EG.D) | `ok`, `result` importu | správce |
@@ -30,6 +33,9 @@ Běžná odpověď je JSON `DataResponse`. `ok: true` označuje úspěch, `data`
 | `GET /api/settings` | `namespace=hc_gridsight_main` | `values` | čtení |
 | `PUT /api/settings` | `namespace=hc_gridsight_main`, `values` | aktualizovaná odpověď `values` | běžná uživatelská nastavení; globální správce |
 | `POST /api/settings/test` | volitelně `baseUrl` | `ok`, `health` nebo chyba | správce |
+
+
+`GET /api/history/battery-lifetime` vrací `data.hasData`, `data.chargedKWh`, `data.dischargedKWh`, `data.balanceKWh`, `data.fromTs`, `data.toTs` a `data.source=gridsight_history`. Součty zahrnují pouze uložené intervaly od prvního záznamu, odstraňují překryvy mezi historickými rozlišeními a přežijí restart Node-RED. Nejde o měřicí čítač za celou životnost baterie.
 
 ## LINEA API – vstupní struktura a význam položek
 
@@ -85,3 +91,16 @@ Odpověď GridSight `/api/linea/status` doplňuje `hcTemperatures`: `rackTempC`,
 `/api/settings` vyžaduje `namespace=hc_gridsight_main`. Odpověď `values` obsahuje `baseUrl` (adresa LINEA API; pouze správce smí měnit), `refreshSeconds` (uživatelský interval 1–60 s), `historyEnabled` (globální povolení sběru; pouze správce), `canConfigure` (příznak práv), `history3dInvert` (uživatelské obrácení svislé osy ovládání 3D) a přepínače `chart_pv`, `chart_house`, `chart_grid`, `chart_export`, `chart_battery`, `chart_soc`, `chart_spot`, `chart_batteryTemp`, `chart_rackTemp`, `chart_inverter1Temp`, `chart_inverter2Temp`, `chart_inverter3Temp`, `chart_forecastPv`, `chart_forecastHouse`.
 
 `profile` obsahuje `ean` (18 číslic odběrného místa), `distributor`, `usage`, `meterType`, `distributionTariff`, `mainBreaker`, dále `contracts[]` (historie smluv), `pricePeriods[]` (cenové intervaly) a `hdoSchedules[]` (okna nízkého tarifu). Přesné podmínky importu a účtování jsou v [Analýze elektřiny](05_ANALYZA_ELEKTRINY.md). `statement` obsahuje `id` při úpravě existujícího záznamu, `from`, `to` (datum `YYYY-MM-DD`), `amountCzk`, volitelné `saleEan` a `document`. Archiv importovaných reportů a uložená historie LINEA zůstávají oddělené.
+
+### Rozšíření LINEA SPOT (vyžaduje export na straně LINEA)
+`spot.today.minPrice`, `spot.today.maxPrice`, `spot.tomorrow.minPrice`, `spot.tomorrow.maxPrice`: oficiální hodnoty CZK/kWh, přejaté beze změny tržní logiky; k nim `date` a `available` v každém denním objektu. GridSight nenahrazuje chybějící údaje výpočtem.
+
+Pole `data.efficiencyPct` vrací poměr `dischargedKWh / chargedKWh × 100` (0–100), jinak `null`; API nikdy nenahrazuje vyšší účinnost hodnotou 100. Pole `sampleCount` udává počet započtených vzorků a `source=gridsight_daily_total`.
+
+## Odolnost rozhraní LINEA
+
+GridSight nadále používá pouze čtecí LINEA API (`/api/v1/status`, `/api/v1/health`). Společný klient PHP omezuje dobu požadavku, krátce opakuje jen transportní chyby a HTTP 502/503/504 a kontroluje identitu `LINEA API`, schéma 1 a `readOnly=true`. Chybu HTTP 429 nespouští znovu bez omezení. Neplatný JSON nebo nekompatibilní schéma není zamaskováno jako běžný restart.
+
+LIVE přechodně ponechá poslední viditelné měření, zobrazuje stav offline/zastaralá a automaticky prodlužuje interval dotazů až na 60 sekund; po obnově se vrací k uživatelskému intervalu. Sběrač do databáze nezapíše stav, pro který je `system.stale=true`, `system.ageMs` chybí nebo je příliš vysoké, případně `energy.available` není true. Žádné hodnoty se při opakovaném dotazu nepřepočítávají ani nepřepisují.
+
+Pokud LINEA jednou zpřístupní stav jednotlivých zařízení a jejich čas posledního měření, lze podle toho rozlišovat jejich čerstvost; GridSight si tento údaj nyní nevymýšlí.

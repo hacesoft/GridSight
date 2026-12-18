@@ -2,6 +2,8 @@
 
 # Installation and operation
 
+**Data source:** The separate [LINEA project on GitHub](https://github.com/hacesoft/Linea) provides the read-only API consumed by GridSight. Its Node-RED service must be deployed and reachable independently; GridSight does not replace LINEA or control the PV system.
+
 GridSight requires Nextcloud 35, the PHP version declared in `src/appinfo/info.xml`, enabled Shared App Core `>= 0.18.8` and a reachable LINEA API with schema `1`. The web and cron containers must share the same `custom_apps` tree.
 
 Extract the **full source ZIP** into a separate directory on the NAS. From the directory containing `install.sh`, `scripts/` and `src/`, run:
@@ -32,7 +34,7 @@ The installer **streams 18 numbered steps** (`[01/18] … OK` through `[18/18] �
 [17/18] Ověření instalované verze a souhrn ..... OK
 [18/18] Obnovení sběrače historie LINEA ..... OK
 Aplikace: GridSight
-Verze: 1.0.1 -> 1.0.2
+Verze: 1.0.8 -> 1.0.10
 Velikost instalace: 1720 KiB
 Hotovo.
 ```
