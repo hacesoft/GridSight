@@ -17,3 +17,5 @@ Karta **Spotřeba domu** v LIVE zobrazuje teploty měničů L1, L2 a L3 přímo 
 Rozvržení využívá Shared App Core. Na telefonu lze po přiblížení posouvat obsah a graf; velikost samotného grafu se přizpůsobuje dostupné šířce. Tlačítko **Obnovit** v horní liště obnoví aktivní kartu.
 
 Období historie: 1 h, 6 h, 24 h, 7 dní, 30 dní, dnes, včera, poslední 3/6/12 měsíců, tento půlrok, tento rok, poslední dva roky a vše. Tento rok začíná 1. ledna; posledních 12 měsíců sahá od aktuálního data zpět. Tento půlrok začíná 1. ledna nebo 1. července. Kalendářní hranice používají GMT+1 v zimě / GMT+2 v létě.
+
+Navigaci otevřete ouškem vlevo pod záhlavím. V Historii otevřete tlačítko období s předvolbami, vlastními daty, prioritou zdrojů, rozlišením a veličinou; šipky posouvají sousední období.

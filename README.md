@@ -12,8 +12,9 @@ Since **1.0.8**, the battery card shows **total energy charged, discharged, and 
 
 ## Features
 
+- **Long-term energy history:** import Victron VRM HEHF, safely fill gaps in LINEA history, and compare sources. [Guide](docs/en/09_HISTORY_IMPORT.md).
 - **LIVE overview:** photovoltaic MPPT strings, home consumption, imports and exports, battery and ESS states.
-- **History and charts:** recorded energy data, time-range selection, daily totals and interactive 2D/3D charts.
+- **History and charts:** recorded energy data, time-range selection, daily totals and interactive 2D/3D calendar charts, energy-flow shares and historical SPOT prices.
 - **SPOT prices and weather:** hourly market prices, price threshold and available weather data. Daily PV and house-consumption forecasts are shown in their own LIVE cards.
 - **Optional devices:** Daikin climate, NUT UPS, Shelly devices and sensors when provided by LINEA.
 - **Collection and events:** collector/database status, recorded state changes and a clear notice during temporary LINEA API outages.

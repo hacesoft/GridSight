@@ -12,8 +12,9 @@ Od verze **1.0.8** zobrazuje bateriová karta také **celkové nabití, vybití 
 
 ## Co aplikace umí
 
+- **Dlouhodobá energetická historie:** import HEHF z Victron VRM, bezpečné doplnění historie LINEA a porovnání zdrojů. [Návod](docs/cz/09_IMPORT_HISTORIE.md).
 - **Živý přehled (LIVE):** výroba FVE po větvích MPPT, spotřeba domu, odběr a dodávka do sítě, stav baterie a ESS.
-- **Historie a grafy:** uložená měření, volba časového období, energetické souhrny a interaktivní grafy 2D/3D.
+- **Historie a grafy:** uložená měření, volba časového období, energetické souhrny a interaktivní grafy 2D/3D s kalendářními osami, podíly energetických toků a historické ceny SPOT.
 - **SPOT a předpovědi:** hodinové tržní ceny, cenový práh, odhady výroby a spotřeby a dostupná data o počasí.
 - **Volitelná zařízení:** klimatizace Daikin, UPS přes NUT, zařízení a čidla Shelly, pokud údaje poskytuje LINEA.
 - **Sběr a události:** stav sběrače a databáze, protokol událostí, odolné opakování LINEA požadavků, přehled zastaralých dat a ochrana historických měření při výpadku API.

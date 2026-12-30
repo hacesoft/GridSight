@@ -218,17 +218,18 @@ class HistoryService {
         $nPreferred = $nSpan <= 7 * 86400 ? self::RES_5M
             : ($nSpan <= 90 * 86400 ? self::RES_15M
             : ($nSpan <= 5 * 365 * 86400 ? self::RES_1H : self::RES_1D));
-        $rows = $this->queryRows($nPreferred, $from, $to);
-        $resolution = $nPreferred;
-        if ($rows === []) {
-            foreach ([self::RES_5M, self::RES_15M, self::RES_1H, self::RES_1D] as $vFallback) {
-                $rows = $this->queryRows($vFallback, $from, $to);
-                if ($rows !== []) { $resolution = $vFallback; break; }
-            }
+        // Každé uložené rozlišení může pokrývat jinou část historie. Neopakovat překryté bloky.
+        $rows = [];
+        foreach (array_unique([$nPreferred,self::RES_5M,self::RES_15M,self::RES_1H,self::RES_1D]) as $nResolution) {
+            $rows = $this->fillHistoryGaps($rows,$nResolution,$from,$to);
         }
+        $aResolutions = array_values(array_unique(array_map(static fn(array $aRow): int => (int)$aRow['resolution'],$rows)));
+        sort($aResolutions);
+        $resolution = count($aResolutions)===1 ? $aResolutions[0] : $nPreferred;
         $rows = $this->attachHourlySpot($rows);
         return [
             'resolutionSec' => $resolution,
+            'resolutionsSec' => $aResolutions,
             'points' => array_map(/** Převede interní databázový řádek na veřejnou podobu bodu historie. Vstupy: jeden databázový řádek historie. Výstup: `array` – odvozený datový záznam. */ fn(array $r): array => $this->publicRow($r), $rows),
             'summary' => $this->summary($rows),
             'collector' => $this->info(),
@@ -236,6 +237,40 @@ class HistoryService {
             'events' => $this->getEvents(0, time(), 100),
         ];
     }
+
+    //** -------------------------------------------------------------------
+    /**
+     * Doplní pouze samostatné nepřekryté bloky ze záložního rozlišení.
+     * Vstupy: aRows (array) – chronologicky seřazené již vybrané bloky;
+     * nResolution, nFrom, nTo (int) – rozlišení a inkluzivní hranice dotazu.
+     * Výstup: array – vzájemně nepřekryté chronologické měřené bloky bez dělení součtů.
+     * @return array
+     */
+    private function fillHistoryGaps(array $aRows,int $nResolution,int $nFrom,int $nTo): array {
+        $oQb=$this->db->getQueryBuilder();
+        $oQb->select('*')->from('hc_gridsight_hist')
+            ->where($oQb->expr()->eq('resolution',$oQb->createNamedParameter($nResolution,IQueryBuilder::PARAM_INT)))
+            ->andWhere($oQb->expr()->gte('ts',$oQb->createNamedParameter($nFrom,IQueryBuilder::PARAM_INT)))
+            ->andWhere($oQb->expr()->lte('ts',$oQb->createNamedParameter($nTo-$nResolution+1,IQueryBuilder::PARAM_INT)))
+            ->orderBy('ts','ASC');
+        $oResult=$oQb->executeQuery();
+        $nIndex=0;
+        $nCount=count($aRows);
+        $aExtra=[];
+        while($aRow=$oResult->fetchAssociative()) {
+            $nTs=(int)$aRow['ts'];
+            if((int)$aRow['sample_count']<=0 || (int)$aRow['coverage_sec']<=0) continue;
+            while($nIndex<$nCount && (int)$aRows[$nIndex]['ts']+(int)$aRows[$nIndex]['resolution']<=$nTs) $nIndex++;
+            if($nIndex<$nCount && (int)$aRows[$nIndex]['ts']<$nTs+$nResolution) continue;
+            $aExtra[]=$aRow;
+        }
+        $oResult->closeCursor();
+        if(!$aExtra) return $aRows;
+        $aRows=array_merge($aRows,$aExtra);
+        usort($aRows,static fn(array $aLeft,array $aRight): int => (int)$aLeft['ts']<=>(int)$aRight['ts']);
+        return $aRows;
+    }
+
 
     /**
      * Uloží dvě oficiální SPOT meze na den, jakmile je LINEA publikuje ve statusu.
@@ -894,18 +929,18 @@ class HistoryService {
      * @return array souhrn výkonů a energií přes dané historické bloky
      */
     private function summary(array $rows): array {
-        $nSum = /** Sečte hodnoty vybraného energetického sloupce napříč historickými řádky. Vstupy: název energetického sloupce, nad nímž se provádí součet. Výstup: `int` – číselný součet nebo porovnávací výsledek. */ fn(string $vC): int => array_sum(array_map('intval', array_column($rows, $vC)));
+        $nSum = /** Sečte hodnoty vybraného energetického sloupce napříč historickými řádky. Vstupy: název energetického sloupce, nad nímž se provádí součet. Výstup: `int` – číselný součet nebo porovnávací výsledek. */ fn(string $vC): ?float => $rows===[] ? null : array_sum(array_map('intval', array_column($rows, $vC)))/1000000;
         $nLast = $rows !== [] ? $rows[count($rows)-1] : [];
         $vSales = array_map(/** Rozdělí export jednoho bloku na oceněný a neoceněný podíl. Vstupy: řádek jednoho energetického bloku. Výstup: `array` – odvozený datový záznam. */ fn(array $r): array => $this->bucketSale($r), $rows);
         $nUnpriced = array_sum(array_column($vSales, 1));
         return [
-            'pvKWh'=>$nSum('pv_mwh')/1000000,
-            'houseKWh'=>$nSum('house_mwh')/1000000,
-            'gridImportKWh'=>$nSum('grid_import_mwh')/1000000,
-            'gridExportKWh'=>$nSum('grid_export_mwh')/1000000,
-            'batteryChargeKWh'=>$nSum('batt_charge_mwh')/1000000,
-            'batteryDischargeKWh'=>$nSum('batt_discharge_mwh')/1000000,
-            'spotSaleValue'=>$nUnpriced > 0 ? null : array_sum(array_column($vSales, 0)) / 1000000,
+            'pvKWh'=>$nSum('pv_mwh'),
+            'houseKWh'=>$nSum('house_mwh'),
+            'gridImportKWh'=>$nSum('grid_import_mwh'),
+            'gridExportKWh'=>$nSum('grid_export_mwh'),
+            'batteryChargeKWh'=>$nSum('batt_charge_mwh'),
+            'batteryDischargeKWh'=>$nSum('batt_discharge_mwh'),
+            'spotSaleValue'=>$rows===[] || $nUnpriced > 0 ? null : array_sum(array_column($vSales, 0)) / 1000000,
             'unpricedExportKWh'=>$nUnpriced / 1000000,
             'lastSocPct'=>isset($nLast['soc_x100'])&&$nLast['soc_x100']!==null?((int)$nLast['soc_x100']/100):null,
             'pointCount'=>count($rows),

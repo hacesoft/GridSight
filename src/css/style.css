@@ -1163,3 +1163,814 @@
 #linea-monitor #lm-tabs .lm-tab.active{box-shadow:inset 3px 0 var(--color-primary-element)}
 #linea-monitor #lm-nav-backdrop:not([hidden]){display:block;position:fixed;z-index:10001;inset:var(--header-height,50px) 0 0;width:100%;height:auto;border:0;border-radius:0;background:#0006}
 @media(prefers-reduced-motion:reduce){#linea-monitor #lm-tabs.lm-tabs{transition:none}}
+
+/* 2026-12-21 – energetický widget GridSight 1.1.0; barvy respektují motiv NC. */
+.lm-widget-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.lm-widget-grid>.lmw-card{display:flex;flex-direction:column;min-width:0;padding:10px;gap:7px;border-radius:12px;overflow-wrap:anywhere}
+.lmw-card>strong{font-size:clamp(16px,1.3rem,22px);line-height:1.3;font-variant-numeric:tabular-nums}
+.lmw-grid>strong{color:#1680c4}.lmw-battery>strong{color:#26834b}.lmw-pv>strong{color:#a76c00}
+[data-theme-dark] .lmw-grid>strong{color:#70b5ff}[data-theme-dark] .lmw-battery>strong{color:#53d58a}[data-theme-dark] .lmw-pv>strong{color:#f5c443}
+.lmw-details{border-top:1px solid var(--color-border);padding-top:8px;display:grid;gap:4px;align-content:start}
+.lmw-details b{font-size:13px;font-variant-numeric:tabular-nums}.lmw-details span{font-size:12px}.lmw-pair{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.lmw-track{height:6px;border-radius:6px;background:var(--color-border);overflow:hidden}.lmw-track i{display:block;width:0;height:100%;background:#35b96b;border-radius:6px}
+.lm-widget .button{display:block;box-sizing:border-box;padding:8px;margin:0;text-align:center}
+
+
+/* 2026-12-22 – kompaktní widget, jednotné rozměry a kontrast motivů. */
+.lm-widget{box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:4px 6px;max-height:100%;min-height:0;overflow:auto;line-height:1.25;color:var(--color-main-text)}
+.lm-widget-status{margin:0;font-size:11px;line-height:1.3}
+.lm-widget-grid{margin:0;gap:6px;grid-auto-rows:1fr;flex:0 0 auto}
+.lm-widget-grid>.lmw-card{padding:7px;gap:4px;line-height:1.25;background:var(--color-background-hover);border-radius:10px}
+.lm-widget-grid .lmw-card>span{font-size:11px;line-height:1.25}
+.lm-widget-grid .lmw-card>strong{font-size:18px;line-height:1.2}
+.lm-widget .lmw-details{padding-top:5px;gap:3px;line-height:1.25}
+.lm-widget .lmw-details span{font-size:11px;line-height:1.25}
+.lm-widget .lmw-details b{font-size:12px;line-height:1.25}
+.lm-widget .button.primary{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:34px;height:auto;padding:5px 8px;margin:0;line-height:1.25;background:var(--color-primary-element);color:var(--color-primary-element-text);border-color:var(--color-primary-element);white-space:normal}
+
+/* Historie: 2026-12-27 – přehled archivů a importu; barvy z motivu Nextcloud. */
+.lm-archive-card {
+    margin-bottom: 16px;
+    display: grid;
+    gap: 10px;
+}
+.lm-archive-card[hidden], .lm-archive-card [hidden] {
+    display: none !important;
+}
+.lm-archive-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: flex-end;
+}
+.lm-archive-controls label {
+    display: grid;
+    gap: 4px;
+    min-width: 130px;
+    font-size: 13px;
+}
+.lm-archive-controls select, .lm-archive-controls input {
+    max-width: 100%;
+    min-height: 34px;
+}
+.lm-archive-scroll {
+    overflow: auto;
+    max-height: 520px;
+}
+.lm-archive-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.lm-archive-table th, .lm-archive-table td {
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+.lm-archive-table th {
+    position: sticky;
+    top: 0;
+    background: var(--color-main-background);
+    z-index: 1;
+    white-space: nowrap;
+}
+.lm-archive-table small {
+    display: block;
+    color: var(--color-text-maxcontrast);
+}
+.lm-archive-bar {
+    display: block;
+    height: 5px;
+    min-width: 2px;
+    margin-top: 5px;
+    background: var(--color-primary-element);
+    border-radius: 3px;
+}
+.lm-archive-bar.vrm { background: #d97706; }
+.lm-archive-bar.negative { background: #b91c1c; }
+.lm-archive-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+}
+.lm-archive-summary > div {
+    display: grid;
+    gap: 2px;
+}
+.lm-archive-summary strong { font-size: 18px; }
+.lm-archive-detail {
+    max-width: 380px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lm-history-source-controls { align-items: flex-end; justify-content: flex-start; }
+.lm-history-source-controls label { display: grid; gap: 4px; white-space: nowrap; }
+.lm-archive-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 150px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-border);
+}
+.lm-archive-chart:empty { display: none; }
+.lm-archive-column {
+    min-width: 13px;
+    flex: 1 0 13px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 2px;
+}
+.lm-archive-column > span { display: block; border-radius: 3px 3px 0 0; min-height: 1px; }
+.lm-archive-column .egd, .lm-archive-bar.egd { background: #238a57; }
+.lm-archive-column .vrm { background: #d97706; }
+.lm-archive-column .linea { background: var(--color-primary-element); }
+.lm-archive-column .negative { background: #b91c1c; }
+.lm-archive-column small { font-size: 10px; white-space: nowrap; transform: rotate(-45deg); transform-origin: center; margin: 4px 0 3px; }
+
+.lm-archive-plot {
+    display: flex;
+    flex-direction: column-reverse;
+    flex: 1;
+    min-height: 0;
+}
+.lm-archive-plot > span, .lm-archive-compare > span {
+    display: block;
+    border-radius: 2px 2px 0 0;
+}
+.lm-archive-compare {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    gap: 2px;
+}
+.lm-archive-compare > span { flex: 1; }
+.lm-archive-column small {
+    transform: none;
+    color: var(--color-text-maxcontrast);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+.lm-archive-colors { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+.lm-archive-colors i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+.lm-archive-colors .egd { background:#238a57; }
+.lm-archive-colors .vrm { background:#d97706; }
+.lm-archive-colors .linea { background:var(--color-primary-element); }
+
+/* Historie: 2026-12-27 – sbalitelný přehled a společný energetický graf 2D/3D. */
+.lm-archive-overview, .lm-archive-energy { margin-bottom: 12px; }
+.lm-archive-overview > summary, #lm-archive-measured > summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--color-main-text);
+}
+.lm-archive-overview[open] > summary { margin-bottom: 12px; }
+.lm-archive-overview .lm-archive-card { margin-bottom: 0; }
+.lm-archive-energy { display: grid; gap: 10px; min-width: 0; }
+.lm-archive-graph { overflow-x: auto; min-width: 0; }
+.lm-archive-graph svg { display: block; width: 100%; height: auto; min-height: 260px; }
+.lm-archive-graph svg text { fill: var(--color-text-maxcontrast); font-size: 12px; }
+.lm-archive-graph svg .lm-energy-axis { stroke: var(--color-border); stroke-width: 1; }
+.lm-archive-graph svg .lm-energy-zero { stroke: var(--color-main-text); stroke-width: 1; opacity: .7; }
+.lm-archive-graph svg .lm-energy-egd { fill: #238a57; }
+.lm-archive-graph svg .lm-energy-vrm { fill: #d97706; }
+.lm-archive-graph svg .lm-energy-linea { fill: var(--color-primary-element); }
+.lm-archive-graph svg .lm-energy-mixed { fill: #8668ba; }
+.lm-archive-graph svg .lm-energy-front { stroke: var(--color-main-background); stroke-width: .5; }
+.lm-archive-graph svg .lm-energy-side { filter: brightness(.7); }
+.lm-archive-graph svg .lm-energy-top { filter: brightness(1.25); }
+.lm-archive-graph svg .lm-energy-hit { fill: transparent; cursor: pointer; }
+.lm-archive-graph svg .lm-energy-hit:hover, .lm-archive-graph svg .lm-energy-hit:focus {
+    stroke: var(--color-main-text); stroke-width: 1; outline: none;
+}
+.lm-archive-graph svg .lm-energy-gap { stroke: var(--color-text-maxcontrast); stroke-dasharray: 2 3; opacity: .55; }
+.lm-archive-graph svg .lm-energy-label { text-anchor: middle; }
+#lm-archive-graph-detail { min-height: 1.4em; margin: 0; overflow-wrap: anywhere; }
+.lm-archive-graph-compact svg { min-height: 150px; }
+.lm-archive-colors .mixed { background: #8668ba; }
+.lm-source-coverage { display: grid; max-width: 1100px; margin-top: 12px; }
+.lm-source-row { display: grid; grid-template-columns: minmax(100px,.65fr) minmax(145px,1.3fr) minmax(145px,1.3fr); gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--color-border); align-items: center; }
+.lm-source-header { font-size: 12px; color: var(--color-text-maxcontrast); }
+.lm-source-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.lm-source-dot.egd { background:#238a57; }
+.lm-source-dot.vrm { background:#d97706; }
+.lm-source-dot.linea { background:var(--color-primary-element); }
+@media(max-width:540px) { .lm-source-row { grid-template-columns: minmax(64px,.6fr) minmax(0,1.2fr) minmax(0,1.2fr); gap: 5px; font-size: 12px; } .lm-source-row span { overflow-wrap: anywhere; } }
+
+
+/* Společné energetické průběhy: časová osa je shodná, měřítko kWh samostatné. */
+.lm-archive-flow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,480px),1fr));
+    gap: 12px;
+}
+.lm-archive-flow-card {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+}
+.lm-archive-flow-card header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+.lm-archive-flow-card header b { text-align: right; overflow-wrap: anywhere; }
+.lm-archive-flow-card small { display: block; color: var(--color-text-maxcontrast); }
+.lm-archive-flow-chart { overflow-x: auto; min-width: 0; }
+.lm-archive-flow-chart svg { min-height: 180px; }
+#lm-archive-measured[hidden] { display: none !important; }
+
+
+/* 2026-12-28 – ouško navigace a kompaktní volba časového rozsahu historie. */
+#linea-monitor.lm-app {
+    position: relative;
+    padding-inline: 0 !important;
+}
+#linea-monitor .lm-header {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) auto !important;
+    align-items: center !important;
+    padding-inline: 24px !important;
+}
+#linea-monitor .lm-title-wrap {
+    grid-column: 1;
+    width: auto;
+    align-items: center !important;
+}
+#linea-monitor .lm-header-actions { grid-column: 2; }
+#linea-monitor .lm-title-text h2 {
+    line-height: 1.28 !important;
+    padding-block: 2px;
+    flex-wrap: wrap !important;
+    overflow: visible;
+}
+#linea-monitor .lm-title-name {
+    overflow: visible;
+    flex-shrink: 0;
+    max-width: none;
+    line-height: 1.28;
+}
+#linea-monitor .lm-nav-handle {
+    position: relative;
+    flex: 0 0 0;
+    height: 0;
+    min-height: 0;
+    width: 100%;
+    z-index: 10002;
+    --lm-nav-width: min(300px, calc(100cqw - 34px));
+}
+#linea-monitor #lm-open-nav {
+    position: absolute;
+    z-index: 10003;
+    top: 4px;
+    left: 0;
+    width: 30px;
+    min-width: 30px !important;
+    height: 44px;
+    min-height: 44px !important;
+    margin: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 11px 11px 0 !important;
+    color: var(--color-primary-element-text) !important;
+    background: var(--color-primary-element) !important;
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: 0 2px 8px #0002;
+}
+#linea-monitor #lm-open-nav[aria-expanded="true"] { left: var(--lm-nav-width); }
+#linea-monitor #lm-open-nav[aria-expanded="true"] span { transform: rotate(180deg); }
+#linea-monitor .lm-nav-handle #lm-tabs.lm-tabs {
+    position: absolute !important;
+    inset: 4px auto auto 0;
+    width: var(--lm-nav-width) !important;
+    max-height: min(520px, calc(100dvh - 160px));
+}
+#linea-monitor .lm-scroll-owner { padding-left: 38px; padding-right: 16px; }
+#linea-monitor .lm-history-toolbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 5px 16px;
+    margin-bottom: 12px !important;
+}
+#linea-monitor .lm-history-toolbar h3 { margin: 0; }
+.lm-period-nav {
+    display: grid;
+    grid-template-columns: 38px minmax(154px,auto) 38px;
+    gap: 4px;
+    max-width: 100%;
+}
+#linea-monitor .lm-period-nav button {
+    min-height: 38px;
+    min-width: 0 !important;
+    padding: 4px 10px !important;
+    margin: 0;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 8px !important;
+    background: var(--color-background-hover) !important;
+    color: var(--color-main-text) !important;
+}
+#linea-monitor .lm-period-nav button:disabled { opacity: .4; cursor: default; }
+#linea-monitor #lm-period-prev, #linea-monitor #lm-period-next { font-size: 24px; }
+#linea-monitor #lm-period-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-weight: 700;
+}
+#linea-monitor #lm-period-toggle[aria-expanded="true"] { border-color: var(--color-primary-element) !important; }
+.lm-period-selection {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    color: var(--color-text-maxcontrast);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.lm-period-selection strong { color: var(--color-main-text); font-weight: 600; }
+#linea-monitor #lm-period-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 15;
+    width: min(840px,100%);
+    max-height: min(650px,65dvh);
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-main-background);
+    box-shadow: 0 12px 36px #0005;
+}
+#linea-monitor #lm-period-panel[hidden] { display: none !important; }
+.lm-period-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.lm-period-panel-head h4 { margin: 0; font-size: 18px; font-weight: 700; }
+#linea-monitor #lm-period-close { min-width: 36px; min-height: 36px; font-size: 20px; margin: 0; }
+.lm-period-panel-grid { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 22px; }
+.lm-period-panel-grid h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.lm-period-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+#linea-monitor .lm-period-presets button {
+    min-width: 0 !important;
+    min-height: 40px;
+    padding: 6px 8px !important;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 7px !important;
+    background: var(--color-background-hover) !important;
+    color: var(--color-main-text) !important;
+}
+#linea-monitor .lm-period-presets button.active {
+    border-color: var(--color-primary-element) !important;
+    background: var(--color-primary-element-light) !important;
+    font-weight: 700;
+}
+.lm-period-options { display: grid; gap: 8px; min-width: 0; border-left: 1px solid var(--color-border); padding-left: 20px; }
+.lm-period-options h4 { margin: 4px 0 0; }
+.lm-period-options label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.lm-period-options input, .lm-period-options select { width: 100%; min-width: 0; max-width: 100%; min-height: 36px; margin: 0; }
+.lm-period-date-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+#linea-monitor #lm-archive-load { justify-self: end; margin: 0; }
+@container hc_gridsight (max-width:760px) {
+    #linea-monitor .lm-header { padding-inline: 12px !important; }
+    #linea-monitor .lm-scroll-owner { padding-left: 34px; padding-right: 8px; }
+    #linea-monitor .lm-title-text h2 { gap: 4px !important; }
+    #linea-monitor .lm-period-panel-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .lm-period-options { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-border); padding-top: 12px; }
+    #linea-monitor #lm-period-panel { position: relative; top: auto; right: auto; max-height: none; grid-column: 1 / -1; padding: 12px; box-shadow: none; }
+}
+@container hc_gridsight (max-width:440px) {
+    #linea-monitor .lm-history-toolbar { grid-template-columns: minmax(0,1fr); }
+    .lm-period-nav { grid-template-columns: 38px minmax(0,1fr) 38px; }
+    .lm-period-presets { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .lm-period-date-fields { grid-template-columns: minmax(0,1fr); }
+    #linea-monitor .lm-title-source-age { display: none; }
+}
+
+
+/* 2026-12-28 – jediná karta historie, součty, směrové grafy a podíly. */
+#linea-monitor .lm-archive-card { gap: 14px; }
+.lm-archive-section { min-width: 0; border-top: 1px solid var(--color-border); padding-top: 10px; }
+.lm-archive-section > summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--color-main-text);
+    line-height: 1.4;
+    padding: 5px 0;
+}
+.lm-archive-section[open] > summary { margin-bottom: 8px; }
+.lm-archive-section h4, .lm-archive-chart-tools h4 { margin: 0 0 6px; font-size: 15px; }
+.lm-archive-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+.lm-archive-stat-grid article {
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--color-background-hover);
+    border-radius: 9px;
+}
+.lm-archive-stat-grid h5, .lm-archive-time-plot h5, .lm-archive-pie h5 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.lm-archive-stat-value { display: grid; gap: 2px; min-width: 0; margin-top: 6px; }
+.lm-archive-stat-value strong { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lm-archive-stat-value span, .lm-archive-stat-value small, .lm-archive-pie > small { color: var(--color-text-maxcontrast); font-size: 12px; }
+.lm-archive-stat-value + .lm-archive-stat-value { border-top: 1px solid var(--color-border); padding-top: 7px; }
+.lm-archive-chart-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--color-border); padding-top: 12px; }
+.lm-archive-chart-tools h4 { margin: 0 auto 0 0; }
+.lm-archive-chart-tools .lm-range-tabs { width: auto; flex-wrap: wrap; }
+#linea-monitor #lm-archive-source-legend[hidden], #linea-monitor #lm-archive-direction-hint[hidden] { display: none !important; }
+.lm-archive-time-plot + .lm-archive-time-plot { border-top: 1px solid var(--color-border); padding-top: 10px; margin-top: 10px; }
+.lm-archive-time-plot h5 { color: var(--color-main-text); margin-left: 4px; }
+.lm-archive-graph svg .lm-energy-line-series { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.lm-archive-graph svg .lm-energy-line-series.lm-energy-egd { stroke: #238a57; }
+.lm-archive-graph svg .lm-energy-line-series.lm-energy-vrm { stroke: #d97706; }
+.lm-archive-graph svg .lm-energy-line-series.lm-energy-linea { stroke: var(--color-primary-element); }
+.lm-archive-graph svg .lm-energy-line-series.lm-energy-mixed { stroke: #8668ba; }
+.lm-archive-graph svg .lm-energy-line-depth { opacity: .35; }
+.lm-archive-pie-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,268px),1fr)); gap: 18px; }
+.lm-archive-pie { min-width: 0; padding: 8px; }
+.lm-archive-pie svg { width: min(100%,230px); height: auto; min-height: 0; margin: 5px auto; }
+.lm-archive-pie svg .lm-pie-total { font-weight: 700; fill: var(--color-main-text); font-size: 13px; }
+.lm-pie-depth { filter: brightness(.58); }
+.lm-pie-values { display: grid; gap: 6px; }
+.lm-pie-values > div { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--color-border); }
+.lm-pie-values i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
+.lm-pie-values b { font-weight: 500; }
+.lm-pie-values strong { text-align: right; }
+.lm-archive-table td > strong { font-weight: 600; }
+.lm-archive-table td > small { white-space: normal; }
+.lm-archive-table:not(.lm-archive-table-single) td { min-width: 160px; }
+@container hc_gridsight (max-width:1200px) {
+    .lm-archive-stat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container hc_gridsight (max-width:750px) {
+    .lm-archive-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container hc_gridsight (max-width:460px) {
+    .lm-archive-stat-grid { grid-template-columns: minmax(0,1fr); }
+    .lm-archive-chart-tools { gap: 6px; }
+    .lm-archive-chart-tools h4 { flex-basis: 100%; }
+    .lm-pie-values > div { grid-template-columns: minmax(0,1fr) auto; gap: 4px; }
+    .lm-pie-values strong { grid-column: 2; }
+}
+
+#linea-monitor #lm-archive-measured .lm-card { border: 0; box-shadow: none; padding-inline: 0; }
+
+
+/* 2026-12-28 – kompaktní data a samostatné podrobnosti měření. */
+#linea-monitor #lm-period-dates {
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.lm-archive-stat-selected {
+    grid-template-columns: repeat(auto-fill,minmax(min(100%,185px),1fr));
+}
+.lm-archive-stat-selected article {
+    padding-block: 9px;
+}
+.lm-archive-stat-selected .lm-archive-stat-value {
+    margin-top: 3px;
+}
+.lm-archive-measurement-details {
+    margin-top: 8px;
+    min-width: 0;
+}
+.lm-archive-measurement-details > summary {
+    cursor: pointer;
+    width: fit-content;
+    min-height: 36px;
+    padding: 8px 0;
+    color: var(--color-main-text);
+    font-weight: 600;
+    line-height: 1.4;
+}
+.lm-archive-measurement-details[open] > summary {
+    margin-bottom: 4px;
+}
+.lm-archive-measurement-details .lm-help,
+.lm-archive-measurement-details .lm-source-row span {
+    overflow-wrap: anywhere;
+}
+.lm-archive-measurement-details .lm-archive-summary {
+    margin-top: 10px;
+}
+.lm-archive-measurement-details .lm-archive-summary strong {
+    overflow-wrap: anywhere;
+    font-size: 15px;
+}
+@container hc_gridsight (max-width:750px) {
+    .lm-archive-stat-selected { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .lm-archive-measurement-details .lm-source-row {
+        grid-template-columns: minmax(65px,.65fr) minmax(0,1.3fr) minmax(0,1.3fr);
+        gap: 6px;
+        font-size: 12px;
+    }
+}
+@container hc_gridsight (max-width:460px) {
+    .lm-archive-stat-grid:not(.lm-archive-stat-selected) {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 6px;
+    }
+    .lm-archive-stat-grid article { padding: 8px; }
+    .lm-archive-stat-value strong { font-size: 15px; }
+    .lm-archive-stat-selected { grid-template-columns: minmax(0,1fr); }
+    .lm-archive-measurement-details .lm-archive-summary {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 6px;
+    }
+}
+
+/* 2026-12-28 – osobní barvy energetických karet, čitelné v obou motivech. */
+.lm-archive-stat-grid article.lm-archive-energy-card {
+    border: 1px solid var(--color-border);
+    border-color: color-mix(in srgb, var(--lm-energy-accent) 32%, var(--color-border));
+    background: var(--color-background-hover);
+    background: color-mix(in srgb, var(--lm-energy-accent) 13%, var(--color-main-background));
+}
+.lm-archive-stat-grid article.lm-archive-energy-neutral {
+    border-color: var(--color-border);
+    background: var(--color-background-hover);
+}
+.lm-archive-energy-card h5 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    line-height: 1.3;
+}
+.lm-archive-energy-card h5 > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.lm-archive-metric-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--color-main-text);
+    color: color-mix(in srgb, var(--lm-energy-accent) 65%, var(--color-main-text));
+    background: color-mix(in srgb, var(--lm-energy-accent) 19%, var(--color-main-background));
+}
+.lm-archive-metric-icon svg {
+    display: block;
+    width: 25px;
+    height: 25px;
+}
+.lm-history-appearance { margin-bottom: 12px; }
+#lm-history-appearance-form {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+.lm-appearance-unit {
+    display: grid;
+    gap: 5px;
+    max-width: 420px;
+}
+#linea-monitor .lm-appearance-unit select {
+    width: 100%;
+    max-width: 100%;
+}
+.lm-appearance-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lm-appearance-colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
+    gap: 9px;
+    max-width: 1000px;
+}
+.lm-appearance-colors label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--color-background-hover);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+#linea-monitor .lm-appearance-colors input[type="color"] {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    height: 44px;
+    padding: 3px;
+    cursor: pointer;
+}
+.lm-appearance-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#lm-history-appearance-status:empty { display: none; }
+@container hc_gridsight (max-width:460px) {
+    .lm-archive-energy-card h5 { gap: 5px; }
+    .lm-archive-metric-icon { flex-basis: 27px; width: 27px; height: 27px; border-radius: 7px; }
+    .lm-archive-metric-icon svg { width: 21px; height: 21px; }
+    .lm-appearance-actions button { flex: 1 1 auto; }
+}
+
+/* 2026-12-28 – dvě kompaktní řady čtyř karet, společná kvalita měření. */
+.lm-archive-stat-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.lm-archive-energy-card h5 { margin-bottom: 5px; }
+.lm-archive-energy-card .lm-archive-stat-value { gap: 2px; margin-top: 5px; }
+.lm-archive-energy-card .lm-archive-stat-value + .lm-archive-stat-value {
+    border-color: color-mix(in srgb,var(--lm-energy-accent) 24%,var(--color-border));
+    padding-top: 5px;
+}
+.lm-archive-energy-card .lm-archive-stat-value strong { font-size: 15px; }
+.lm-archive-energy-card .lm-archive-direction { font-weight: 500; }
+.lm-archive-stat-grid article.lm-archive-energy-selected {
+    box-shadow: inset 0 0 0 1px var(--lm-energy-accent);
+}
+.lm-archive-selected-metric {
+    margin-top: 8px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+#linea-monitor .lm-archive-selected-metric[hidden],
+#linea-monitor #lm-archive-dimension-tools[hidden] { display: none !important; }
+.lm-archive-measurement-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.lm-archive-measurement-table th,
+.lm-archive-measurement-table td {
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+.lm-archive-measurement-table tbody th { font-weight: 600; white-space: normal; }
+.lm-archive-measurement-table td strong { display: block; font-weight: 500; }
+.lm-archive-measurement-table td small { display: block; color: var(--color-text-maxcontrast); margin-top: 3px; }
+.lm-archive-measurement-table th i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
+.lm-archive-measurement-details { margin-bottom: 9px; }
+/* Rotace prostorových časových pásů zachovává všechny původní hodnoty. */
+.lm-spatial-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 0; }
+.lm-spatial-camera { display: inline-flex; gap: 4px; margin-left: auto; }
+.lm-spatial-tools button { min-width: 40px; min-height: 36px; }
+#lm-archive-spatial-page { font-size: 13px; overflow-wrap: anywhere; }
+.lm-archive-spatial-scene {
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    overflow: auto;
+    border-radius: 8px;
+    background: var(--color-main-background);
+}
+.lm-archive-spatial-scene:active { cursor: grabbing; }
+.lm-spatial-ribbon { opacity: .8; pointer-events: none; stroke: var(--color-main-background); stroke-width: .4; }
+.lm-spatial-curtain { opacity: .50; stroke: var(--color-main-background); stroke-width: .45; }
+.lm-spatial-sample { stroke: var(--color-main-background); stroke-width: .7; }
+.lm-archive-spatial-scene svg .lm-spatial-point { cursor: pointer; }
+.lm-archive-spatial-scene svg .lm-spatial-point:hover,
+.lm-archive-spatial-scene svg .lm-spatial-point:focus { filter: brightness(1.3); stroke: var(--color-main-text); stroke-width: .8; }
+.lm-spatial-series { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.lm-spatial-series select { max-width: 100%; min-width: 0; }
+.lm-spatial-axes { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--color-text-maxcontrast); margin: 8px 0; }
+.lm-spatial-axes strong { overflow-wrap: anywhere; min-width: 0; }
+@container hc_gridsight (max-width:950px) {
+    .lm-archive-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container hc_gridsight (max-width:460px) {
+    .lm-archive-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .lm-archive-energy-card .lm-archive-stat-value strong { font-size: 14px; }
+    .lm-archive-energy-card .lm-archive-direction { font-size: 11px; }
+    .lm-archive-measurement-table { min-width: 420px; }
+    .lm-spatial-tools { gap: 4px; }
+    .lm-spatial-camera { margin-left: 0; }
+}
+
+/* Historie: stejné součty v kartách, koláčích a kontrolní bilanci. */
+.lm-pie-head { min-height: 57px; }
+.lm-pie-note { margin: 4px 0; }
+@container hc_gridsight (max-width:620px) { .lm-pie-head { min-height: 0; } }
+.lm-pie-coverage { display: block; color: var(--color-text-maxcontrast); margin-top: 3px; overflow-wrap: anywhere; }
+.lm-balance-warning { font-size: 12px; color: var(--color-text-maxcontrast); border-left: 2px solid #e0b56d; padding-left: 7px; margin: 6px 0; }
+.lm-archive-balance { padding: 8px; min-width: 0; }
+.lm-archive-balance h5 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.lm-balance-flows { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.lm-balance-flows > div { background: var(--color-background-hover); padding: 9px; border-radius: 7px; }
+.lm-balance-flows h6 { font-size: 12px; font-weight: 700; margin: 0 0 4px; }
+.lm-balance-flows > div > div, .lm-balance-result > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 8px; padding: 4px 0; font-size: 12px; }
+.lm-balance-flows > div > div:last-child { border-top: 1px solid var(--color-border); }
+.lm-balance-result { margin-top: 9px; padding: 6px 9px; border: 1px solid var(--color-border); border-radius: 7px; }
+#lm-archive-interval-note:empty { display: none; }
+
+/* Historie 1.2.14 – spojitá kalendářní plocha, osobní přepínače a průměty X/Y. */
+.lm-spatial-display-controls,
+.lm-spatial-projection-controls,
+.lm-spatial-projection-option,
+.lm-spatial-shapes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.lm-spatial-display-controls { gap: 8px 18px; margin: 8px 0; }
+.lm-spatial-shapes { flex-wrap: nowrap; gap: 3px; padding: 3px; background: var(--color-background-hover); border-radius: 9px; }
+#linea-monitor .lm-spatial-shapes button { min-height: 34px; min-width: 0; padding: 5px 12px; border: 0; background: transparent; border-radius: 7px; }
+#linea-monitor .lm-spatial-shapes button.active { background: var(--color-primary-element-light); color: var(--color-main-text); font-weight: 700; }
+.lm-spatial-check { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; cursor: pointer; font-size: 13px; }
+#linea-monitor .lm-spatial-check input[type="checkbox"] { appearance: auto; position: static; opacity: 1; width: 16px; height: 16px; min-width: 16px; margin: 0; accent-color: var(--color-primary-element); }
+.lm-spatial-projection-option select { min-width: 72px; max-width: 180px; }
+.lm-spatial-projection-option label[hidden], .lm-spatial-height-legend[hidden], .lm-spatial-smoothing-status[hidden], .lm-spatial-slice-previews[hidden] { display: none !important; }
+.lm-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lm-spatial-x-label { color: #daae38; }
+.lm-spatial-y-label { color: #38bcd0; }
+.lm-spatial-height-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; margin: 5px 0; color: var(--color-text-maxcontrast); }
+.lm-spatial-height-legend i { width: clamp(80px, 20vw, 260px); height: 8px; border-radius: 3px; background: linear-gradient(90deg, rgb(52,75,190), rgb(25,173,210), rgb(62,192,145), rgb(247,199,71), rgb(226,78,78)); }
+.lm-spatial-height-legend strong { color: var(--color-main-text); font-size: 12px; white-space: nowrap; }
+.lm-spatial-smoothing-status { margin: 4px 0; }
+.lm-archive-spatial-scene svg .lm-spatial-mesh { stroke: rgba(15,23,39,.32); stroke-width: .45; pointer-events: none; }
+.lm-archive-spatial-scene svg .lm-spatial-mesh-edge { fill: none; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.lm-archive-spatial-scene svg .lm-spatial-dot { stroke: rgba(255,255,255,.55); stroke-width: .45; }
+.lm-archive-spatial-scene svg .lm-spatial-dot:hover,
+.lm-archive-spatial-scene svg .lm-spatial-point:focus .lm-spatial-dot,
+.lm-archive-spatial-scene svg .lm-spatial-dot-selected,
+.lm-archive-spatial-scene svg .lm-spatial-selected { stroke: var(--color-main-text); stroke-width: 1.8; }
+.lm-archive-spatial-scene svg .lm-spatial-dot-smoothed,
+.lm-archive-spatial-scene svg .lm-spatial-smoothed { stroke: #f7eb9b; stroke-width: 1.25; stroke-dasharray: 2 1; }
+.lm-archive-spatial-scene svg .lm-spatial-projection-wall { fill: color-mix(in srgb,var(--color-main-text) 5%,var(--color-main-background)); stroke: color-mix(in srgb,var(--color-main-text) 34%,transparent); stroke-width: .75; pointer-events: none; }
+.lm-archive-spatial-scene svg .lm-spatial-projection-grid { stroke: color-mix(in srgb,var(--color-main-text) 18%,transparent); stroke-width: .55; pointer-events: none; }
+.lm-archive-graph svg .lm-spatial-slice-x { --lm-slice-color: #e4b83a; }
+.lm-archive-graph svg .lm-spatial-slice-y { --lm-slice-color: #37c4d7; }
+.lm-archive-graph svg polyline.lm-spatial-slice-x,
+.lm-archive-graph svg polyline.lm-spatial-slice-y { fill: none; stroke: var(--lm-slice-color); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.lm-archive-graph svg circle.lm-spatial-slice-x,
+.lm-archive-graph svg circle.lm-spatial-slice-y { fill: var(--lm-slice-color); stroke: var(--color-main-background); stroke-width: .45; pointer-events: none; }
+.lm-archive-graph svg g.lm-spatial-slice-x text,
+.lm-archive-graph svg g.lm-spatial-slice-y text { fill: var(--lm-slice-color); font-weight: 600; }
+.lm-spatial-slice-previews { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 12px; margin: 4px 0 12px; }
+.lm-spatial-slice-preview { min-width: 0; padding: 7px 8px 2px; border-top: 1px solid var(--color-border); }
+.lm-archive-graph .lm-spatial-slice-preview svg { height: auto; min-height: 0; }
+.lm-spatial-slice-preview strong { font-size: 12px; color: var(--color-text-maxcontrast); }
+.lm-spatial-slice-preview small { font-size: 12px; color: var(--color-text-maxcontrast); }
+@container hc_gridsight (max-width:460px) {
+    .lm-spatial-display-controls { gap: 6px 12px; }
+    .lm-spatial-projection-controls { flex-basis: 100%; }
+    .lm-spatial-projection-option { gap: 4px; }
+    .lm-spatial-shapes button { font-size: 12px; }
+}
+
+/* Historie 1.2.15 – celá časová mřížka, kontinuální řezy a export. */
+.lm-spatial-export-tools, .lm-spatial-section-select { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
+.lm-spatial-section-select[hidden], #lm-spatial-height-value[hidden], #lm-spatial-export-status[hidden] { display:none !important; }
+#linea-monitor .lm-spatial-series { display:flex; align-items:center; }
+#linea-monitor .lm-spatial-series select { width:auto; min-width:140px; max-width:100%; }
+#linea-monitor .lm-spatial-section-select input[type="range"] { width:clamp(72px,12vw,150px); min-width:0; margin:0; padding:0; accent-color:var(--color-primary-element); }
+#linea-monitor .lm-spatial-section-select select { width:auto; min-width:60px; max-width:150px; }
+.lm-spatial-z-label { color:#c995ff; font-weight:600; }
+.lm-spatial-height-scale { position:relative; width:clamp(100px,24vw,300px); height:35px; margin:0 6px; }
+.lm-spatial-height-track { position:absolute; inset:9px 0 auto; height:10px; border-radius:4px; pointer-events:none; }
+.lm-spatial-height-zero { position:absolute; top:19px; transform:translateX(-50%); font-size:11px; font-weight:700; color:var(--color-main-text); pointer-events:none; }
+.lm-spatial-height-zero:before { content:""; position:absolute; left:50%; bottom:100%; height:12px; width:2px; background:var(--color-main-text); transform:translateX(-50%); }
+#linea-monitor #lm-spatial-range-z { position:absolute; inset:0; width:100%; min-width:0; height:27px; padding:0; margin:0; appearance:none; border:0; background:transparent; cursor:ew-resize; }
+#linea-monitor #lm-spatial-range-z:disabled { opacity:0; pointer-events:none; }
+#linea-monitor #lm-spatial-range-z::-webkit-slider-thumb { appearance:none; width:13px; height:21px; border-radius:4px; border:2px solid var(--color-main-text); background:#c995ff; }
+#linea-monitor #lm-spatial-range-z::-moz-range-thumb { width:13px; height:21px; border-radius:4px; border:2px solid var(--color-main-text); background:#c995ff; }
+.lm-archive-graph svg .lm-spatial-slice-z { --lm-slice-color:#c995ff; }
+.lm-archive-graph svg polyline.lm-spatial-slice-z { fill:none; stroke:var(--lm-slice-color); stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; pointer-events:none; }
+.lm-archive-graph svg g.lm-spatial-slice-z text { fill:var(--lm-slice-color); font-weight:600; }
+.lm-archive-graph svg .lm-spatial-z-plane { fill:#c995ff; fill-opacity:.10; stroke:#c995ff; stroke-opacity:.65; stroke-dasharray:5 4; pointer-events:none; }
+.lm-archive-graph svg .lm-spatial-z-cut { fill:#c995ff; fill-opacity:.24; stroke:#c995ff; stroke-width:1.3; pointer-events:none; }
+.lm-archive-spatial-scene { overflow:hidden; }
+@container hc_gridsight (max-width:620px) {
+    .lm-spatial-export-tools { flex-basis:100%; }
+    .lm-spatial-projection-option { flex-wrap:wrap; }
+    .lm-spatial-height-legend { row-gap:2px; }
+}
+.lm-archive-graph svg .lm-spatial-isolated-tile { stroke:rgba(255,255,255,.35); stroke-width:.7; }
+.lm-spatial-height-scale { cursor:crosshair; }

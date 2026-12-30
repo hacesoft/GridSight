@@ -17,3 +17,5 @@ The **House consumption** card in LIVE shows L1, L2 and L3 inverter temperatures
 The layout uses Shared App Core. On a phone, zoomed content and charts can be panned; chart size adapts to available width. **Refresh** in the top toolbar reloads the active tab.
 
 History ranges: 1/6/24 hours, 7/30 days, today, yesterday, rolling 3/6/12 months, current half-year/year, rolling two years and all retained data. Current year starts January 1; rolling 12 months count backwards from now. Current half-year starts January 1 or July 1. Calendar boundaries use GMT+1 in winter / GMT+2 in summer.
+
+Open navigation with the left-edge handle below the header. In History, open the period button for presets, custom dates, source priority, resolution and metric; arrows step to adjacent periods.

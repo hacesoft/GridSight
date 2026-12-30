@@ -42,6 +42,7 @@ Read-only monitoring of photovoltaics, battery, energy history, SPOT prices and 
 - Light and dark Nextcloud themes, responsive interface and user-specific chart preferences.
 
 - Official daily SPOT minimum and maximum prices for today and tomorrow, when directly supplied by LINEA; stored per day without calculation.
+- Import HEHF Victron VRM history without overwriting LINEA; daily, monthly and yearly energy summaries with source comparison.
 ## LINEA — data source
 The live data source is [LINEA](https://github.com/hacesoft/Linea), a separate Node-RED project for Victron PV/ESS. GridSight consumes LINEA’s read-only API; it does not control the plant.
 
@@ -66,6 +67,7 @@ Monitoring FVE, baterie, historie, SPOT cen a nákladů na elektřinu v Nextclou
 - Světlý/tmavý motiv Nextcloudu, responzivní rozhraní a osobní nastavení křivek.
 
 - Oficiální minimum a maximum SPOT ceny pro dnešek a zítřek přímo z LINEA; uložení podle dne bez vlastního výpočtu.
+- Import historie Victron VRM ve formátu HEHF bez přepsání LINEA; denní, měsíční a roční energetické souhrny s porovnáním zdrojů.
 ## LINEA
 Zdrojem živých dat je [projekt LINEA](https://github.com/hacesoft/Linea) pro Node-RED a FVE/Victron ESS. GridSight používá pouze API LINEA pro čtení; elektrárnu neřídí.
 
@@ -90,6 +92,7 @@ Schreibgeschütztes Monitoring von PV, Batterie, Messhistorie, SPOT-Preisen und 
 - Helles/dunkles Nextcloud-Design und persönliche Diagrammeinstellungen.
 
 - Offizielles tägliches SPOT-Minimum und -Maximum für heute und morgen direkt aus LINEA; ohne eigene Berechnung gespeichert.
+- HEHF-Verlaufsimport aus Victron VRM ohne Überschreiben von LINEA; tägliche, monatliche und jährliche Energiesummen mit Quellenvergleich.
 ## LINEA
 Die Live-Daten stammen aus [LINEA](https://github.com/hacesoft/Linea), einem eigenständigen Node-RED-Projekt für PV/Victron ESS. GridSight nutzt nur dessen schreibgeschützte API und steuert die Anlage nicht.
 
@@ -114,6 +117,7 @@ Supervisión de energía solar, batería, historial, precios SPOT y costes eléc
 - Tema claro/oscuro de Nextcloud y preferencias personales de gráficos.
 
 - Precios SPOT mínimos y máximos oficiales de hoy y mañana recibidos de LINEA; almacenados por día sin cálculos.
+- Importación de historial Victron VRM en HEHF sin sobrescribir LINEA; resúmenes diarios, mensuales y anuales con comparación de fuentes.
 ## LINEA
 Los datos en tiempo real provienen de [LINEA](https://github.com/hacesoft/Linea), un proyecto independiente de Node-RED para instalaciones solares y Victron ESS. GridSight usa únicamente su API de lectura y no controla la instalación.
 
@@ -138,6 +142,7 @@ Suivi en lecture seule du solaire, de la batterie, des mesures, des prix SPOT et
 - Thèmes clair/sombre Nextcloud et réglages personnels des graphiques.
 
 - Minimum et maximum SPOT officiels du jour et du lendemain fournis par LINEA, enregistrés par jour sans calcul.
+- Import de l’historique Victron VRM au format HEHF sans écraser LINEA ; bilans journaliers, mensuels et annuels avec comparaison des sources.
 ## LINEA
 Les données en direct proviennent de [LINEA](https://github.com/hacesoft/Linea), un projet Node-RED distinct pour le photovoltaïque et Victron ESS. GridSight utilise uniquement son API en lecture seule, sans piloter l’installation.
 
@@ -162,6 +167,7 @@ Monitoraggio in sola lettura di fotovoltaico, batteria, storico, prezzi SPOT e c
 - Temi chiaro/scuro Nextcloud e preferenze personali dei grafici.
 
 - Prezzi SPOT minimi e massimi ufficiali di oggi e domani ricevuti direttamente da LINEA e salvati senza calcoli.
+- Importazione dello storico Victron VRM in HEHF senza sovrascrivere LINEA; riepiloghi giornalieri, mensili e annuali con confronto delle fonti.
 ## LINEA
 I dati in tempo reale provengono da [LINEA](https://github.com/hacesoft/Linea), un progetto Node-RED separato per fotovoltaico e Victron ESS. GridSight usa soltanto la sua API di lettura e non controlla l’impianto.
 
@@ -186,6 +192,7 @@ Alleen-lezen monitoring van zonnepanelen, batterij, geschiedenis, SPOT-prijzen e
 - Licht/donker Nextcloud-thema en persoonlijke grafiekvoorkeuren.
 
 - Officiële dagelijkse SPOT-minimum- en maximumprijzen voor vandaag en morgen rechtstreeks uit LINEA, zonder berekening opgeslagen.
+- HEHF-import van Victron VRM-historie zonder LINEA te overschrijven; dagelijkse, maandelijkse en jaarlijkse energiesamenvattingen met bronvergelijking.
 ## LINEA
 De livegegevens zijn afkomstig van [LINEA](https://github.com/hacesoft/Linea), een zelfstandig Node-RED-project voor zonnepanelen en Victron ESS. GridSight gebruikt alleen de alleen-lezen API en bestuurt de installatie niet.
 
@@ -210,6 +217,7 @@ Monitoring fotowoltaiki, akumulatora, historii, cen SPOT i kosztów energii w Ne
 - Jasny/ciemny motyw Nextcloud i osobiste ustawienia wykresów.
 
 - Oficjalne dzienne minimum i maksimum cen SPOT na dziś i jutro bezpośrednio z LINEA, zapisywane bez obliczeń.
+- Import historii Victron VRM w formacie HEHF bez nadpisywania LINEA; dzienne, miesięczne i roczne podsumowania z porównaniem źródeł.
 ## LINEA
 Dane na żywo pochodzą z [LINEA](https://github.com/hacesoft/Linea), odrębnego projektu Node-RED dla fotowoltaiki i Victron ESS. GridSight korzysta wyłącznie z interfejsu API do odczytu i nie steruje instalacją.
 
@@ -234,6 +242,7 @@ Monitorização apenas de leitura de fotovoltaico, bateria, histórico, preços 
 - Temas claro/escuro do Nextcloud e preferências pessoais dos gráficos.
 
 - Preços SPOT mínimos e máximos diários oficiais de hoje e amanhã recebidos da LINEA, guardados sem cálculo.
+- Importação do histórico Victron VRM em HEHF sem sobrescrever LINEA; resumos diários, mensais e anuais com comparação de origens.
 ## LINEA
 Os dados em tempo real vêm do [LINEA](https://github.com/hacesoft/Linea), um projeto Node-RED independente para fotovoltaico e Victron ESS. O GridSight utiliza apenas a API de leitura e não controla a instalação.
 
@@ -258,6 +267,7 @@ Monitorovanie fotovoltiky, batérie, histórie, cien SPOT a nákladov na elektri
 - Svetlý/tmavý motív Nextcloudu a osobné nastavenie grafov.
 
 - Oficiálne denné minimum a maximum ceny SPOT na dnes a zajtra priamo z LINEA, ukladané bez výpočtu.
+- Import histórie Victron VRM vo formáte HEHF bez prepísania LINEA; denné, mesačné a ročné energetické prehľady s porovnaním zdrojov.
 ## LINEA
 Živé údaje poskytuje [LINEA](https://github.com/hacesoft/Linea), samostatný projekt Node-RED pre fotovoltiku a Victron ESS. GridSight používa iba API na čítanie a elektráreň neovláda.
 
@@ -282,6 +292,7 @@ Monitorovanie fotovoltiky, batérie, histórie, cien SPOT a nákladov na elektri
 - Світла/темна тема Nextcloud та особисті налаштування графіків.
 
 - Офіційні денні мінімальні та максимальні ціни SPOT на сьогодні й завтра безпосередньо з LINEA, збережені без розрахунків.
+- Імпорт історії Victron VRM у форматі HEHF без перезапису LINEA; денні, місячні та річні енергетичні підсумки з порівнянням джерел.
 ## LINEA
 Дані в реальному часі надходять із [LINEA](https://github.com/hacesoft/Linea) — окремого проєкту Node-RED для сонячних систем і Victron ESS. GridSight використовує лише API для читання та не керує станцією.
 
@@ -306,6 +317,7 @@ Napelemes rendszer, akkumulátor, előzmények, SPOT-árak és villamosenergia-k
 - Világos/sötét Nextcloud-téma és személyes grafikonbeállítások.
 
 - A mai és holnapi hivatalos napi SPOT-minimum és -maximum közvetlenül a LINEA rendszeréből, számítás nélkül tárolva.
+- Victron VRM HEHF-előzmények importálása LINEA felülírása nélkül; napi, havi és éves energiaösszesítések forrás-összehasonlítással.
 ## LINEA
 Az élő adatokat a [LINEA](https://github.com/hacesoft/Linea) biztosítja, amely külön Node-RED projekt napelemes és Victron ESS rendszerekhez. A GridSight kizárólag a csak olvasható API-t használja, és nem vezérli a berendezést.
 
@@ -313,7 +325,7 @@ Az élő adatokat a [LINEA](https://github.com/hacesoft/Linea) biztosítja, amel
 - Nextcloud 35, PHP 8.3+, bekapcsolt HC Shared App Core 0.18.8+ és kompatibilis, csak olvasható LINEA API (1. séma).
 - Részletes használati és telepítési útmutatók cseh és angol nyelven: https://github.com/hacesoft/GridSight
 </description>
-    <version>1.0.11</version>
+    <version>1.2.17</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcGridSight</namespace>

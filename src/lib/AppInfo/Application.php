@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+// Historie: 2026-12-30 – verze 1.2.17: úplné jazykové changelogy CP21.
+// Historie: 2026-12-30 – verze 1.2.16: oprava výstupu full-source pro Publisher.
+// Historie: 2026-12-27 – verze 1.2.3: přednost EG.D po jednotlivých veličinách.
+// Historie: 2026-12-27 – verze 1.2.4: automatické rozlišení časových období.
+// Historie: 2026-12-28 – verze 1.2.7: sjednocená historie, součty a typy grafů.
+// Historie: 2026-12-28 – verze 1.2.6: kompaktní volba historie a ouško navigace.
+// Historie: 2026-12-27 – verze 1.2.5: jednotný výběr zdroje pro šest energetických průběhů.
+// Historie: 2026-12-27 – verze 1.2.2: společný model grafů historie.
+// Historie: 2026-12-27 – verze 1.2.0 s HEHF a prioritou zdrojů historie; 1.2.1 oprava importu.
 namespace OCA\HcGridSight\AppInfo;
 
 use OCA\HcGridSight\Dashboard\GridSightWidget;
@@ -12,7 +21,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 class Application extends App implements IBootstrap {
     public const APP_ID = 'hc_gridsight';
-    public const VERSION = '1.0.11';
+    public const VERSION = '1.2.17';
     public const EVENT_PREFIX = self::APP_ID . ':';
 
     /**

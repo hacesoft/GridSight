@@ -8,6 +8,11 @@ use OCP\Util;
 // Historie: 2026-11-23 – predikce FVE a domu mají ikonky ve vlastních kartách; odstraněna duplicita SPOT.
 // Historie: 2026-12-16 – stálé názvy CSS/JS, verzi a cache zajišťuje Nextcloud loader.
 // Historie: 2026-12-18 – About má vlastní stránku; navigace je výsuvná na všech šířkách.
+// Historie: 2026-12-27 – import a dlouhodobá energetická historie se zdroji.
+// Historie: 2026-12-28 – ouško navigace a kompaktní výběr historie.
+// Historie: 2026-12-28 – sjednocená dlouhodobá historie, součty a grafy.
+// Historie: 2026-12-28 – nastavení osobních barev a jednotek historie.
+// Historie: 2026-12-28 – čtyři karty, spojená kvalita měření a časový 3D graf.
 // Shared App Core 0.18.8: jediný podporovaný statický start.
 // Pořadí assetů je závazné: Core CSS, app CSS, Core JS, app JS.
 Util::addStyle('hc_shared_app_core', 'workspace');
@@ -25,7 +30,6 @@ Util::addScript(Application::APP_ID, 'app');
 
 <template id="lm-app-shell-template">
     <header class="lm-header hc-shared-app-core-layout__header">
-        <button id="lm-open-nav" type="button" aria-controls="lm-tabs" aria-expanded="false" aria-label="<?php p($l->t('Menu')); ?>">☰</button>
         <div class="lm-title-wrap">
             <div class="lm-brand" aria-hidden="true">⚡</div>
             <div class="lm-title-text">
@@ -43,19 +47,22 @@ Util::addScript(Application::APP_ID, 'app');
             <div id="lm-core-toolbar" class="lm-core-toolbar-host"></div>
         </div>
     </header>
+    <div class="lm-nav-handle">
+        <button id="lm-open-nav" type="button" aria-controls="lm-tabs" aria-expanded="false" aria-label="<?php p($l->t('Menu')); ?>" title="<?php p($l->t('Menu')); ?>"><span aria-hidden="true">›</span></button>
 
-    <nav id="lm-tabs" class="lm-tabs hc-shared-app-core-layout__toolbar" aria-label="<?php p($l->t('LINEA sections')); ?>">
-        <div class="lm-nav-heading"><strong>GridSight <small>v<?php p($_['appVersion']); ?></small></strong><button id="lm-close-nav" type="button" aria-label="<?php p($l->t('Close')); ?>">×</button></div>
-        <button type="button" class="lm-tab active" data-tab="live"><?php p($l->t('LIVE')); ?></button>
-        <button type="button" class="lm-tab" data-tab="history"><?php p($l->t('HISTORY')); ?></button>
-        <button type="button" class="lm-tab" data-tab="ess">ESS</button>
-        <button type="button" class="lm-tab" data-tab="collector"><?php p($l->t('Collection')); ?></button>
-        <button type="button" class="lm-tab" data-tab="events"><?php p($l->t('Event log')); ?></button>
-        <button type="button" class="lm-tab" data-tab="analysis"><?php p($l->t('ANALYTICS')); ?></button>
+        <nav id="lm-tabs" class="lm-tabs hc-shared-app-core-layout__toolbar" aria-label="<?php p($l->t('LINEA sections')); ?>">
+            <div class="lm-nav-heading"><strong>GridSight <small>v<?php p($_['appVersion']); ?></small></strong><button id="lm-close-nav" type="button" aria-label="<?php p($l->t('Close')); ?>">×</button></div>
+            <button type="button" class="lm-tab active" data-tab="live"><?php p($l->t('LIVE')); ?></button>
+            <button type="button" class="lm-tab" data-tab="history"><?php p($l->t('HISTORY')); ?></button>
+            <button type="button" class="lm-tab" data-tab="ess">ESS</button>
+            <button type="button" class="lm-tab" data-tab="collector"><?php p($l->t('Collection')); ?></button>
+            <button type="button" class="lm-tab" data-tab="events"><?php p($l->t('Event log')); ?></button>
+            <button type="button" class="lm-tab" data-tab="analysis"><?php p($l->t('ANALYTICS')); ?></button>
 
-        <button type="button" class="lm-tab" data-tab="settings"><?php p($l->t('Settings')); ?></button>
-        <button type="button" class="lm-tab" data-tab="about"><?php p($l->t('About')); ?></button>
-    </nav>
+            <button type="button" class="lm-tab" data-tab="settings"><?php p($l->t('Settings')); ?></button>
+            <button type="button" class="lm-tab" data-tab="about"><?php p($l->t('About')); ?></button>
+        </nav>
+    </div>
     <button id="lm-nav-backdrop" type="button" aria-label="<?php p($l->t('Close')); ?>" tabindex="-1" hidden></button>
 
     <main class="lm-main hc-shared-app-core-layout__content">
@@ -199,42 +206,160 @@ Util::addScript(Application::APP_ID, 'app');
 
         <section id="lm-tab-history" class="lm-tab-panel">
             <div class="lm-history-toolbar">
-                <div>
-                    <h3><?php p($l->t('History')); ?></h3>
-                    <p><?php p($l->t('The fast collector reads LINEA about once per second, keeps data in memory and stores only time-weighted five-minute aggregates in the database. LIVE remains a read-only view of the current LINEA API.')); ?></p>
+                <h3><?php p($l->t('History')); ?></h3>
+                <div class="lm-period-nav" role="group" aria-label="<?php p($l->t('History range')); ?>">
+                    <button type="button" id="lm-period-prev" aria-label="<?php p($l->t('Previous period')); ?>" title="<?php p($l->t('Previous period')); ?>" disabled>‹</button>
+                    <button type="button" id="lm-period-toggle" aria-expanded="false" aria-controls="lm-period-panel"><span id="lm-period-label"><?php p($l->t('This year')); ?></span><span aria-hidden="true">⌄</span></button>
+                    <button type="button" id="lm-period-next" aria-label="<?php p($l->t('Next period')); ?>" title="<?php p($l->t('Next period')); ?>" disabled>›</button>
                 </div>
-                <div class="lm-history-actions">
-                    <div class="lm-range-tabs" role="group" aria-label="<?php p($l->t('History range')); ?>">
-                        <button type="button" data-history-range="1h">1 h</button>
-                        <button type="button" data-history-range="6h">6 h</button>
-                        <button type="button" data-history-range="24h">24 h</button>
-                        <button type="button" data-history-range="7d"><?php p($l->t('7 days')); ?></button>
-                        <button type="button" data-history-range="30d"><?php p($l->t('30 days')); ?></button>
-                        <button type="button" data-history-range="today"><?php p($l->t('Today')); ?></button>
-                        <button type="button" data-history-range="yesterday"><?php p($l->t('Yesterday')); ?></button>
-                        <button type="button" data-history-range="3m"><?php p($l->t('3 months')); ?></button>
-                        <button type="button" data-history-range="this-half-year"><?php p($l->t('This half-year')); ?></button>
-                        <button type="button" data-history-range="this-year" class="active"><?php p($l->t('This year')); ?></button>
-                        <button type="button" data-history-range="6m"><?php p($l->t('6 months')); ?></button>
-                        <button type="button" data-history-range="12m"><?php p($l->t('12 months')); ?></button>
-                        <button type="button" data-history-range="2y"><?php p($l->t('2 years')); ?></button>
-                        <button type="button" data-history-range="all"><?php p($l->t('All')); ?></button>
+                <div class="lm-period-selection" id="lm-period-selection" aria-live="polite">
+                    <span><?php p($l->t('Source priority')); ?>: <strong id="lm-period-source">—</strong></span>
+                    <span><?php p($l->t('Resolution')); ?>: <strong id="lm-period-resolution">—</strong></span>
+                    <span><?php p($l->t('Energy metric')); ?>: <strong id="lm-period-metric">—</strong></span>
+                    <span id="lm-period-dates"></span>
+                </div>
+                <section id="lm-period-panel" aria-label="<?php p($l->t('History range')); ?>" hidden>
+                    <div class="lm-period-panel-head">
+                        <h4><?php p($l->t('History range')); ?></h4>
+                        <button type="button" id="lm-period-close" aria-label="<?php p($l->t('Close')); ?>">×</button>
                     </div>
-                </div>
+                    <div class="lm-period-panel-grid">
+                        <div>
+                            <h4><?php p($l->t('Preset periods')); ?></h4>
+                            <div class="lm-period-presets" role="group" aria-label="<?php p($l->t('Preset periods')); ?>">
+                                <button type="button" data-history-range="1h">1 h</button>
+                                <button type="button" data-history-range="6h">6 h</button>
+                                <button type="button" data-history-range="24h">24 h</button>
+                                <button type="button" data-history-range="7d"><?php p($l->t('7 days')); ?></button>
+                                <button type="button" data-history-range="30d"><?php p($l->t('30 days')); ?></button>
+                                <button type="button" data-history-range="today"><?php p($l->t('Today')); ?></button>
+                                <button type="button" data-history-range="yesterday"><?php p($l->t('Yesterday')); ?></button>
+                                <button type="button" data-history-range="two-days"><?php p($l->t('Two days')); ?></button>
+                                <button type="button" data-history-range="3m"><?php p($l->t('3 months')); ?></button>
+                                <button type="button" data-history-range="this-half-year"><?php p($l->t('This half-year')); ?></button>
+                                <button type="button" data-history-range="this-year" class="active"><?php p($l->t('This year')); ?></button>
+                                <button type="button" data-history-range="6m"><?php p($l->t('6 months')); ?></button>
+                                <button type="button" data-history-range="12m"><?php p($l->t('12 months')); ?></button>
+                                <button type="button" data-history-range="2y"><?php p($l->t('2 years')); ?></button>
+                                <button type="button" data-history-range="all"><?php p($l->t('All')); ?></button>
+                            </div>
+                        </div>
+                        <div class="lm-period-options">
+                            <h4><?php p($l->t('Custom period')); ?></h4>
+                            <div class="lm-period-date-fields">
+                                <label><?php p($l->t('Period from')); ?> <input type="date" id="lm-archive-from" required></label>
+                                <label><?php p($l->t('Period to (inclusive)')); ?> <input type="date" id="lm-archive-to" required></label>
+                            </div>
+                            <p id="lm-archive-interval-note" class="lm-help" aria-live="polite"></p>
+                            <button type="button" class="primary" id="lm-archive-load"><?php p($l->t('Show')); ?></button>
+                            <h4><?php p($l->t('Settings')); ?></h4>
+                            <label><?php p($l->t('Source priority')); ?>
+                                <select id="lm-archive-mode">
+                                    <optgroup label="<?php p($l->t('Priority with fallback')); ?>">
+                                        <option value="auto"><?php p($l->t('Prefer EG.D')); ?> → VRM → NR</option>
+                                        <option value="prefer-vrm">VRM → EG.D → NR</option>
+                                        <option value="prefer-linea">NR → EG.D → VRM</option>
+                                    </optgroup>
+                                    <optgroup label="<?php p($l->t('Exclusive sources')); ?>">
+                                        <option value="only-egd"><?php p($l->t('Only EG.D (grid exchange)')); ?></option>
+                                        <option value="vrm"><?php p($l->t('Only VRM')); ?></option>
+                                        <option value="linea"><?php p($l->t('Only Node-RED')); ?></option>
+                                    </optgroup>
+                                    <optgroup label="<?php p($l->t('Comparison')); ?>">
+                                        <option value="compare"><?php p($l->t('Comparison')); ?> NR / VRM</option>
+                                        <option value="difference"><?php p($l->t('Difference')); ?> NR − VRM</option>
+                                    </optgroup>
+                                </select>
+                            </label>
+                            <label><?php p($l->t('Resolution')); ?>
+                                <select id="lm-archive-group">
+                                    <option value="interval" disabled hidden><?php p($l->t('15-minute measurements')); ?></option>
+                                    <option value="auto" selected><?php p($l->t('Automatic')); ?></option>
+                                    <option value="day"><?php p($l->t('Days')); ?></option>
+                                    <option value="month"><?php p($l->t('Months')); ?></option>
+                                    <option value="year"><?php p($l->t('Years')); ?></option>
+                                </select>
+                            </label>
+                            <label><?php p($l->t('Energy metric')); ?>
+                                <select id="lm-archive-metric">
+                                    <option value="all"><?php p($l->t('All energy flows')); ?></option>
+                                    <option value="pv"><?php p($l->t('PV production')); ?></option>
+                                    <option value="house"><?php p($l->t('House consumption')); ?></option>
+                                    <option value="grid"><?php p($l->t('Grid')); ?> · <?php p($l->t('Purchase')); ?> / <?php p($l->t('Sale')); ?></option>
+                                    <option value="net"><?php p($l->t('Net grid import')); ?></option>
+                                    <option value="battery"><?php p($l->t('Battery')); ?> · <?php p($l->t('Battery charge')); ?> / <?php p($l->t('Battery discharge')); ?></option>
+                                    <option value="direct"><?php p($l->t('Direct PV consumption')); ?></option>
+                                    <option value="batteryHouse"><?php p($l->t('Consumption from battery')); ?></option>
+                                    <option value="gridHouse"><?php p($l->t('Direct grid consumption')); ?></option>
+                                    <option value="pvShare"><?php p($l->t('Direct PV share')); ?> (%)</option>
+                                    <option value="batteryShare"><?php p($l->t('Battery share')); ?> (%)</option>
+                                    <option value="spot"><?php p($l->t('SPOT price')); ?></option>
+                                    <option value="gridShare"><?php p($l->t('Direct grid share')); ?> (%)</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </section>
             </div>
+            <details id="lm-archive-overview" class="lm-card lm-archive-overview" open>
+                <summary><?php p($l->t('Long-term energy history')); ?></summary>
+                <div class="lm-archive-card">
+                    <details id="lm-archive-lifetime" class="lm-archive-section" open>
+                        <summary><?php p($l->t('Since monitoring began')); ?></summary>
+                        <div id="lm-archive-lifetime-status" class="lm-help" role="status"></div>
+                        <div id="lm-archive-lifetime-summary"></div>
+                    </details>
+                    <section class="lm-archive-section">
+                        <h4><?php p($l->t('Energy overview for the selected period')); ?></h4>
+                        <div id="lm-archive-status" role="status" class="lm-help"></div>
+                        <div id="lm-archive-summary"></div>
+                        <div id="lm-archive-selected-metric" class="lm-archive-selected-metric" hidden></div>
+                    </section>
+                    <details id="lm-archive-measurement-details" class="lm-archive-section lm-archive-measurement-details">
+                            <summary><?php p($l->t('Measurement details')); ?></summary>
+                            <div id="lm-archive-measurement-status" class="lm-help"></div>
+                            <div id="lm-archive-measurement-summary"></div>
+                            <div id="lm-archive-coverage"></div>
+                    </details>
+                    <div class="lm-archive-chart-tools">
+                        <h4><?php p($l->t('Energy flow history')); ?></h4>
+                        <div class="lm-range-tabs" role="group" aria-label="<?php p($l->t('Chart type')); ?>">
+                            <button type="button" data-archive-kind="bars" aria-pressed="true" class="active"><?php p($l->t('Columns')); ?></button>
+                            <button type="button" data-archive-kind="lines" aria-pressed="false"><?php p($l->t('Lines')); ?></button>
+                            <button type="button" data-archive-kind="pies" aria-pressed="false"><?php p($l->t('Pie charts')); ?></button>
+                            <button type="button" data-archive-kind="spatial" aria-pressed="false"><?php p($l->t('3D in time')); ?></button>
+                        </div>
+                        <div id="lm-archive-dimension-tools" class="lm-range-tabs" role="group">
+                            <button type="button" data-archive-view="2d" aria-pressed="true" class="active">2D</button>
+                            <button type="button" data-archive-view="3d" aria-pressed="false">3D</button>
+                        </div>
+                    </div>
+                    <p id="lm-archive-direction-hint" class="lm-help" hidden><?php p($l->t('Positive: purchase / charge. Negative: sale / discharge.')); ?></p>
+                    <div id="lm-archive-source-legend" class="lm-archive-colors"><span><i class="egd"></i>EG.D</span><span><i class="vrm"></i>VRM</span><span><i class="linea"></i>NR / LINEA</span><span><i class="mixed"></i><?php p($l->t('Total')); ?> / <?php p($l->t('Difference')); ?></span></div>
+                    <div id="lm-archive-graph" class="lm-archive-graph" tabindex="0"></div>
+                    <p id="lm-archive-graph-detail" class="lm-help" aria-live="polite"></p>
+                    <details id="lm-archive-values" class="lm-archive-section" open>
+                        <summary><?php p($l->t('Values by period')); ?></summary>
+                        <div id="lm-archive-table" class="lm-archive-scroll"></div>
+                    </details>
+                </div>
+            <details id="lm-archive-measured" class="lm-archive-section" hidden>
+                <summary><?php p($l->t('Measured LINEA history')); ?> · 2D / 3D</summary>
+                <p class="lm-help"><?php p($l->t('This detailed power chart always uses original Node-RED measurements.')); ?> <?php p($l->t('VRM provides daily totals only.')); ?></p>
             <div id="lm-history-error" class="lm-alert" hidden></div>
+            <p id="lm-history-range-status" class="lm-help" role="status"></p>
             <div class="lm-range-tabs" role="group"><button type="button" data-history-view="2d" class="active" aria-pressed="true">2D</button><button type="button" data-history-view="3d" aria-pressed="false">3D</button></div>
             <div id="lm-history-2d">
             <section class="lm-card lm-history-overview">
                 <div class="lm-card-head"><div><h3>📈 <?php p($l->t('Energy flow history')); ?></h3><small><?php p($l->t('Energy overview for the selected period')); ?></small></div><span id="lm-history-meta" class="lm-age">—</span></div>
                 <div class="lm-history-summary lm-history-summary-inline">
-                    <article><span>☀ <?php p($l->t('PV production')); ?></span><strong id="lm-h-pv-kwh">—</strong><small>kWh</small></article>
-                    <article><span>🏠 <?php p($l->t('Consumption')); ?></span><strong id="lm-h-house-kwh">—</strong><small>kWh</small></article>
-                    <article><span>⚡ ↓ <?php p($l->t('Purchase')); ?></span><strong id="lm-h-import-kwh">—</strong><small>kWh</small></article>
-                    <article><span>⚡ ↑ <?php p($l->t('Sale')); ?></span><strong id="lm-h-export-kwh">—</strong><small>kWh</small></article>
+                    <article><span>☀ <?php p($l->t('PV production')); ?></span><strong id="lm-h-pv-kwh">—</strong></article>
+                    <article><span>🏠 <?php p($l->t('Consumption')); ?></span><strong id="lm-h-house-kwh">—</strong></article>
+                    <article><span>⚡ ↓ <?php p($l->t('Purchase')); ?></span><strong id="lm-h-import-kwh">—</strong></article>
+                    <article><span>⚡ ↑ <?php p($l->t('Sale')); ?></span><strong id="lm-h-export-kwh">—</strong></article>
                     <article><span>💰 <?php p($l->t('Sale')); ?> · SPOT</span><strong id="lm-h-export-value">—</strong><small>CZK</small></article>
-                    <article><span>🔋 ↥ <?php p($l->t('Charged to battery')); ?></span><strong id="lm-h-batt-charge-kwh">—</strong><small>kWh</small></article>
-                    <article><span>🔋 ↧ <?php p($l->t('Discharged from battery')); ?></span><strong id="lm-h-batt-discharge-kwh">—</strong><small>kWh</small></article>
+                    <article><span>🔋 ↥ <?php p($l->t('Charged to battery')); ?></span><strong id="lm-h-batt-charge-kwh">—</strong></article>
+                    <article><span>🔋 ↧ <?php p($l->t('Discharged from battery')); ?></span><strong id="lm-h-batt-discharge-kwh">—</strong></article>
                 </div>
                 <div class="lm-history-chart-tools"><div class="lm-chart-legend"><button type="button" data-series="pv" class="pv active"><?php p($l->t('PV')); ?></button><button type="button" data-series="house" class="house active"><?php p($l->t('House')); ?></button><button type="button" data-series="grid" class="grid active"><?php p($l->t('Grid')); ?></button><button type="button" data-series="export" class="export active"><?php p($l->t('Sale power')); ?></button><button type="button" data-series="battery" class="battery active"><?php p($l->t('Battery')); ?></button><button type="button" data-series="soc" class="soc active">🔋 SOC</button><button type="button" data-series="spot" class="spot active">💰 SPOT</button><button type="button" data-series="batteryTemp" class="battery-temp active"><?php p($l->t('Battery temperature')); ?></button><button type="button" data-series="rackTemp" class="rack-temp active"><?php p($l->t('Rack temperature')); ?></button><button type="button" data-series="inverter1Temp" class="inverter-1-temp active"><?php p($l->t('Inverter')); ?> 1</button><button type="button" data-series="inverter2Temp" class="inverter-2-temp active"><?php p($l->t('Inverter')); ?> 2</button><button type="button" data-series="inverter3Temp" class="inverter-3-temp active"><?php p($l->t('Inverter')); ?> 3</button><button type="button" data-series="forecastPv" class="forecast-pv active">☀ <?php p($l->t('PV forecast')); ?></button><button type="button" data-series="forecastHouse" class="forecast-house active">🏠 <?php p($l->t('Consumption forecast')); ?></button></div><button type="button" id="lm-history-zoom-reset" class="lm-zoom-reset" hidden>↺ <?php p($l->t('Reset')); ?></button></div>
                 <div id="lm-history-power-chart" class="lm-chart"><div class="lm-empty"><?php p($l->t('No historical data have been stored yet.')); ?></div></div>
@@ -252,6 +377,8 @@ Util::addScript(Application::APP_ID, 'app');
                 <p><?php p($l->t('Drag to rotate; Shift to roll; right drag to move; wheel to zoom.')); ?></p>
                 <canvas id="lm-3d-canvas" tabindex="0" aria-label="3D"></canvas><p id="lm-3d-hint" aria-live="polite"></p>
             </section>
+            </details>
+            </details>
         </section>
         <section id="lm-tab-ess" class="lm-tab-panel">
             <article class="lm-card lm-ess-page">
@@ -364,6 +491,48 @@ Util::addScript(Application::APP_ID, 'app');
             </form><p id="lm-sale-state" role="status"></p><div id="lm-sale-list"></div>
         </section></section>
         <section id="lm-tab-settings" class="lm-tab-panel">
+            <article class="lm-card lm-history-appearance">
+                <div class="lm-card-head"><h3><?php p($l->t('History appearance')); ?></h3></div>
+                <form id="lm-history-appearance-form">
+                    <label class="lm-appearance-unit"><?php p($l->t('Energy units')); ?>
+                        <select name="historyEnergyUnit">
+                            <option value="kwh"><?php p($l->t('Always kWh')); ?></option>
+                            <option value="auto"><?php p($l->t('Automatic')); ?> (kWh, MWh, GWh, TWh)</option>
+                        </select>
+                    </label>
+                    <label class="lm-appearance-checkbox"><input type="checkbox" name="historyCardColors" checked> <?php p($l->t('Colored card backgrounds')); ?></label>
+                    <div class="lm-appearance-colors">
+                        <label><?php p($l->t('Grid')); ?> <input type="color" name="historyColorGrid" value="#df666c"></label>
+                        <label><?php p($l->t('Battery')); ?> <input type="color" name="historyColorBattery" value="#78afd3"></label>
+                        <label><?php p($l->t('PV production')); ?> <input type="color" name="historyColorPv" value="#e0b56d"></label>
+                        <label><?php p($l->t('House consumption')); ?> <input type="color" name="historyColorHouse" value="#91c36b"></label>
+                    </div>
+                    <div class="lm-appearance-actions">
+                        <button id="lm-history-appearance-reset" type="button"><?php p($l->t('Default colors')); ?></button>
+                        <button type="submit" class="primary"><?php p($l->t('Save')); ?></button>
+                    </div>
+                    <p id="lm-history-appearance-status" class="lm-help" role="status" aria-live="polite"></p>
+                </form>
+            </article>
+            <article id="lm-import-card" class="lm-card lm-archive-card" hidden>
+                <div class="lm-card-head"><h3><?php p($l->t('Import and history management')); ?></h3></div>
+                <p class="lm-help"><?php p($l->t('HEHF 1.0.0 · Victron VRM · JSON. LINEA measurements remain unchanged.')); ?></p>
+                <div class="lm-archive-controls">
+                    <label><?php p($l->t('Target installation')); ?>
+                        <select id="lm-import-target"><option value="default"><?php p($l->t('Current GridSight installation')); ?></option></select>
+                    </label>
+                    <label><?php p($l->t('Local JSON file')); ?><input type="file" id="lm-import-file" accept=".json,application/json"></label>
+                    <label><?php p($l->t('Nextcloud file path')); ?><input id="lm-import-path" type="text" placeholder="/history.json"></label>
+                    <button type="button" id="lm-import-picker"><?php p($l->t('Choose Nextcloud file')); ?></button>
+                    <button type="button" id="lm-import-preview"><?php p($l->t('Validate and preview')); ?></button>
+                    <button type="button" class="primary" id="lm-import-commit" disabled><?php p($l->t('Import history')); ?></button>
+                </div>
+                <progress id="lm-import-progress" hidden></progress>
+                <p id="lm-import-status" role="status"></p>
+                <div id="lm-import-preview-data"></div>
+                <h4><?php p($l->t('Import history')); ?></h4>
+                <div id="lm-import-list" class="lm-archive-scroll"></div>
+            </article>
             <article class="lm-card lm-settings-page"><div class="lm-card-head"><h3><?php p($l->t('LINEA connection')); ?></h3></div><div id="lm-settings-page-host"><div class="lm-empty"><?php p($l->t('Loading…')); ?></div></div></article>
         </section>
         <section id="lm-tab-about" class="lm-tab-panel">

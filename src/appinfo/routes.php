@@ -1,9 +1,15 @@
 <?php
+// Historie: 2026-12-27 – oddělené rozhraní importu a energetické historie.
 return [
     'routes' => [
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
         ['name' => 'lineaApi#health', 'url' => '/api/linea/health', 'verb' => 'GET'],
         ['name' => 'lineaApi#status', 'url' => '/api/linea/status', 'verb' => 'GET'],
+        ['name' => 'energyHistory#history', 'url' => '/api/energy-history', 'verb' => 'GET'],
+        ['name' => 'energyHistory#imports', 'url' => '/api/energy-history/imports', 'verb' => 'GET'],
+        ['name' => 'energyHistory#preview', 'url' => '/api/energy-history/preview', 'verb' => 'POST'],
+        ['name' => 'energyHistory#commit', 'url' => '/api/energy-history/import', 'verb' => 'POST'],
+        ['name' => 'energyHistory#deleteImport', 'url' => '/api/energy-history/imports/{id}', 'verb' => 'DELETE'],
         ['name' => 'history#get', 'url' => '/api/history', 'verb' => 'GET'],
         ['name' => 'history#info', 'url' => '/api/history/info', 'verb' => 'GET'],
         ['name' => 'history#daily', 'url' => '/api/history/daily', 'verb' => 'GET'],
